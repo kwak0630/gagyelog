@@ -6,6 +6,7 @@ import { useRecurringSync } from '@/features/recurring'
 import { EntrySheet } from '@/features/transaction'
 import { useToday } from '@/lib/useToday'
 import { useUiStore } from '@/stores/uiStore'
+import { useMaintenance } from './useMaintenance'
 
 export function AppLayout() {
   const openEntrySheet = useUiStore((state) => state.openEntrySheet)
@@ -21,7 +22,9 @@ export function AppLayout() {
   // 계좌 화면에서는 그 계좌로 적는다.
   const accountId = useMatch('/assets/:id')?.params.id
 
-  useRecurringSync(useToday())
+  const today = useToday()
+  useRecurringSync(today)
+  useMaintenance(today)
 
   return (
     <>

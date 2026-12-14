@@ -234,7 +234,8 @@ RawMessage   { id, text, receivedAt, channel, status, parsed?, transactionId? }
 Favorite     { id, template /* 반복과 같은 모양 */, order }
 Tag          { id, name }
 Merchant, CategoryRule, NetWorthSnapshot, Settings, Profile(avatar Blob, name)
-Settings     { monthStartDay, weekStart, cardExpenseTiming: 'use'|'payment', currency, lock, aiParsing }
+Settings     { monthStartDay, weekStart, cardExpenseTiming: 'use'|'payment', currency, lock, aiParsing, lastBackupAt?, backupReminderFrom? }
+Snapshot     { id, reason: 'daily'|'restore', transactionCount }  // 자동 저장본. 내용(JSON)은 SnapshotFile { id, text }. 백업 파일에는 넣지 않음
 Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'m'|'l'|'xl' }  // 첫 페인트 전에 필요해 localStorage에 저장. 백업에는 포함
 ```
 인덱스: Transaction `date`, `[accountId+date]`, `[categoryId+date]`, `updatedAt`. 월 단위 date 범위 쿼리가 핵심.

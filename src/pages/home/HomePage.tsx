@@ -4,6 +4,7 @@ import { SummaryCard } from '@/components/common/SummaryCard'
 import { ListCard } from '@/components/common/TransactionRow'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
 import { formatPeriod } from '@/domain/period'
+import { BackupReminder } from '@/features/backup'
 import { BudgetSheet } from '@/features/budget'
 import { EntryRowItem, QuickFavorites } from '@/features/transaction'
 import type { HomeSummary } from './homeSummary'
@@ -38,6 +39,7 @@ export function HomePage() {
         onEdit={() => setBudgetSheetOpen(true)}
       />
       <QuickFavorites />
+      <BackupReminder />
 
       {upcoming.length > 0 && (
         <ListCard title="다가오는 결제" aside={`${upcoming.length}건`}>

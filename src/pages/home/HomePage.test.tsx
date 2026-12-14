@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it } from 'vitest'
 import { Toaster } from '@/components/common/Toaster'
 import { db } from '@/db/db'
@@ -23,10 +24,19 @@ async function setBudget(amount: number) {
   })
 }
 
+function renderHome() {
+  render(
+    <MemoryRouter>
+      <HomePage />
+      <Toaster />
+    </MemoryRouter>,
+  )
+}
+
 beforeEach(resetDatabase)
 
 it('처음에는 예산과 내역이 없다고 알려준다', async () => {
-  render(<HomePage />)
+  renderHome()
   expect(await screen.findByText('아직 정한 예산이 없어요')).toBeInTheDocument()
   expect(screen.getByText(/아직 적은 내역이 없어요/)).toBeInTheDocument()
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
@@ -34,7 +44,7 @@ it('처음에는 예산과 내역이 없다고 알려준다', async () => {
 
 it('거래를 저장하면 새로고침 없이 합계와 목록이 바뀐다', async () => {
   await setBudget(100_000)
-  render(<HomePage />)
+  renderHome()
   expect(await screen.findByText('예산 100,000원의 0%')).toBeInTheDocument()
 
   await db.transactions.add(
@@ -55,7 +65,7 @@ it('거래를 저장하면 새로고침 없이 합계와 목록이 바뀐다', a
 it('예산을 넘으면 넘은 금액을 알려준다', async () => {
   await setBudget(10_000)
   await db.transactions.add(makeTransaction({ date: today, amount: 12_500 }))
-  render(<HomePage />)
+  renderHome()
   expect(
     (await screen.findByText('예산을 이만큼 넘었어요')).parentElement,
   ).toHaveTextContent('2,500원')
@@ -66,18 +76,13 @@ it('예시 데이터를 넣을 수 있고 다시 넣어도 늘어나지 않는�
   const count = await db.transactions.count()
   await replaceWithSampleData(today)
   expect(await db.transactions.count()).toBe(count)
-  render(<HomePage />)
+  renderHome()
   expect(await screen.findByText('다가오는 결제')).toBeInTheDocument()
 })
 
 it('요약 카드에서 예산을 정하고 되돌릴 수 있다', async () => {
   await db.transactions.add(makeTransaction({ date: today, amount: 30_000 }))
-  render(
-    <>
-      <HomePage />
-      <Toaster />
-    </>,
-  )
+  renderHome()
   await userEvent.click(
     await screen.findByRole('button', { name: '예산 정하기' }),
   )

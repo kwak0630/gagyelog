@@ -9,6 +9,8 @@ import type {
   Profile,
   RecurringRule,
   Settings,
+  Snapshot,
+  SnapshotFile,
   Tag,
   Transaction,
 } from '@/domain/model'
@@ -27,6 +29,8 @@ export const db = new Dexie('gagyelog') as Dexie & {
   tags: Table<Tag, string>
   settings: Table<Settings, string>
   profiles: Table<Profile, string>
+  snapshots: Table<Snapshot, string>
+  snapshotFiles: Table<SnapshotFile, string>
 }
 
 // 배포한 뒤에는 이 버전을 고치지 않고 version(2)를 더한다.
@@ -48,6 +52,11 @@ db.version(2).stores({
   fxRates: '[date+base+quote], base',
   favorites: 'id',
   tags: 'id, name',
+})
+
+db.version(3).stores({
+  snapshots: 'id',
+  snapshotFiles: 'id',
 })
 
 // DB를 처음 만들 때 한 번만 실행된다. 같은 트랜잭션 안이어야 하므로 await를 쓰지 않는다.

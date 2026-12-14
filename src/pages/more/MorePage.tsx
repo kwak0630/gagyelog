@@ -6,6 +6,8 @@ import { AppearanceControls } from '@/features/settings'
 const LINKS = [
   { to: '/more/recurring', label: '반복 거래' },
   { to: '/more/favorites', label: '빠른 입력' },
+  { to: '/more/backup', label: '백업과 복원' },
+  { to: '/more/trash', label: '휴지통' },
 ]
 
 export function MorePage() {

@@ -4,9 +4,11 @@ import { AssetsPage } from '@/pages/assets/AssetsPage'
 import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
 import { SearchPage } from '@/pages/ledger/SearchPage'
+import { BackupPage } from '@/pages/more/BackupPage'
 import { FavoritesPage } from '@/pages/more/FavoritesPage'
 import { MorePage } from '@/pages/more/MorePage'
 import { RecurringPage } from '@/pages/more/RecurringPage'
+import { TrashPage } from '@/pages/more/TrashPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
 import { Providers } from './Providers'
@@ -69,6 +71,8 @@ export const routes: RouteObject[] = [
           { path: '/more', Component: MorePage },
           { path: '/more/recurring', Component: RecurringPage },
           { path: '/more/favorites', Component: FavoritesPage },
+          { path: '/more/backup', Component: BackupPage },
+          { path: '/more/trash', Component: TrashPage },
         ],
       },
       ...devRoutes,

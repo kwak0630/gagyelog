@@ -1,2 +1,6 @@
 export { AppearanceControls } from './components/AppearanceControls'
-export { initAppearance } from './lib/appearance'
+export {
+  initAppearance,
+  parseAppearance,
+  type Appearance,
+} from './lib/appearance'

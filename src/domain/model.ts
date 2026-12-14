@@ -176,6 +176,23 @@ export interface Settings extends Entity {
   currency: CurrencyCode
   lock: boolean
   aiParsing: boolean
+  /** 마지막으로 파일에 백업한 때(epoch ms) */
+  lastBackupAt?: number
+  /** 이때까지는 백업 알림을 띄우지 않는다(epoch ms) */
+  backupReminderFrom?: number
+}
+
+/** 이 기기에만 두는 자동 저장본. 내용은 커서 SnapshotFile에 따로 둔다. */
+export interface Snapshot extends Entity {
+  reason: 'daily' | 'restore'
+  transactionCount: number
+}
+
+export interface SnapshotFile {
+  /** Snapshot의 id */
+  id: string
+  /** 백업 파일과 같은 JSON */
+  text: string
 }
 
 export interface Profile extends Entity {
