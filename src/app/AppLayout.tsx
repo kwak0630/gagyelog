@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration, useLocation, useMatch } from 'react-router'
 import { Fab } from '@/components/common/Fab'
 import { TabBar } from '@/components/common/TabBar'
 import { Toaster } from '@/components/common/Toaster'
+import { usePwa } from '@/features/pwa'
 import { useRecurringSync } from '@/features/recurring'
 import { EntrySheet } from '@/features/transaction'
 import { useToday } from '@/lib/useToday'
@@ -25,6 +26,7 @@ export function AppLayout() {
   const today = useToday()
   useRecurringSync(today)
   useMaintenance(today)
+  usePwa()
 
   return (
     <>

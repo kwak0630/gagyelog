@@ -72,6 +72,11 @@ export function applyAppearance({ theme, pointColor, fontScale }: Appearance) {
   root.dataset.pt = pointColor
   root.dataset.size = fontScale
 
+  // 아이폰은 홈 화면에 추가할 때의 아이콘을 쓴다.
+  document
+    .querySelector('link[rel="apple-touch-icon"]')
+    ?.setAttribute('href', `/icons/apple-${pointColor}.png`)
+
   // 색값을 TS에 다시 적지 않도록 적용된 토큰을 읽는다.
   const color = getComputedStyle(root).getPropertyValue('--primary').trim()
   if (color) {

@@ -5,6 +5,7 @@ import { formatMoney, formatTransactionAmount } from '@/domain/money'
 import { formatPeriod } from '@/domain/period'
 import { BackupReminder } from '@/features/backup'
 import { BudgetSheet } from '@/features/budget'
+import { InstallGuide } from '@/features/pwa'
 import { ProfileAvatar } from '@/features/settings'
 import { EntryRowItem, QuickFavorites } from '@/features/transaction'
 import type { HomeSummary } from './homeSummary'
@@ -34,6 +35,7 @@ export function HomePage() {
         </div>
       </header>
 
+      <InstallGuide />
       <BudgetSummary
         summary={summary}
         onEdit={() => setBudgetSheetOpen(true)}
