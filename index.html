@@ -7,6 +7,25 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <meta name="theme-color" content="#F6D27A" />
+    <script>
+      // 첫 페인트 전에 화면 설정을 적용해 깜빡임을 막는다.
+      // 저장 형식은 src/features/settings/lib/appearance.ts와 같다.
+      ;(function () {
+        var saved = {}
+        try {
+          saved = JSON.parse(localStorage.getItem('gagyelog:appearance')) || {}
+        } catch (e) {}
+        var root = document.documentElement
+        var dark =
+          saved.theme === 'dark' ||
+          (saved.theme !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches)
+        root.classList.toggle('dark', dark)
+        root.dataset.pt = saved.pointColor || 'mustard'
+        root.dataset.size = saved.fontScale || 'm'
+      })()
+    </script>
     <title>가계log</title>
   </head>
   <body>

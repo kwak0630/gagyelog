@@ -1,0 +1,161 @@
+/* 디자인 토큰의 단일 출처. 컴포넌트는 globals.css에서 연결한 유틸리티로만 쓴다. */
+:root {
+  color-scheme: light;
+
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-muted: #eef0f4;
+  --line: #e3e5ec;
+  --ink: #14151a;
+  --ink-muted: #5c616d;
+
+  --expense: #d93036;
+  --income: #2563eb;
+  --transfer: #5c616d;
+  --warning: #8b5a00;
+  --success: #16803c;
+
+  /* 포인트 프리셋 */
+  --pt-mustard: #f6d27a;
+  --pt-cobalt: #3158f5;
+  --pt-indigo: #5b4fe0;
+  --pt-teal: #0e7676;
+  --pt-sage: #4a7a59;
+  --pt-terracotta: #b84a22;
+  --pt-coral: #c93a50;
+  --pt-charcoal: #33363b;
+
+  /* 현재 포인트 색 (기본 mustard) */
+  --primary: var(--pt-mustard);
+  --primary-ink: #14151a;
+  --primary-text: #8b5a00;
+  --focus: #8b5a00;
+
+  /* 차트 전용. 글자색으로 쓰지 않는다. */
+  --cat-1: #3158f5; /* 식비 */
+  --cat-2: #e0603a; /* 교통 */
+  --cat-3: #16a34a; /* 생활 */
+  --cat-4: #d49a1a; /* 문화 */
+  --cat-5: #9b51e0; /* 쇼핑 */
+  --cat-6: #0e9aa7; /* 의료 */
+  --cat-7: #e5566a; /* 구독 */
+  --cat-8: #6b7280; /* 기타 */
+
+  --elevation-sheet: 0 -8px 24px -12px rgba(20, 21, 26, 0.25);
+  --elevation-fab: 0 8px 18px -6px rgba(20, 21, 26, 0.35);
+
+  /* 손으로 누르는 영역만 px */
+  --tap: 44px;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #0d0e12;
+  --surface: #17191f;
+  --surface-muted: #1f222a;
+  --line: #2a2d36;
+  --ink: #eef0f5;
+  --ink-muted: #a3a8b4;
+
+  --expense: #ff7378;
+  --income: #76a4ff;
+  --transfer: #a3a8b4;
+  --warning: #f2c45a;
+  --success: #5fd38a;
+
+  /* 포인트 프리셋 */
+  --pt-mustard: #f2c45a;
+  --pt-cobalt: #8aa2ff;
+  --pt-indigo: #a49bff;
+  --pt-teal: #4fd1cf;
+  --pt-sage: #8dc29c;
+  --pt-terracotta: #f08e68;
+  --pt-coral: #ff8e9c;
+  --pt-charcoal: #c9cdd3;
+
+  /* 현재 포인트 색 (기본 mustard) */
+  --primary: var(--pt-mustard);
+  --primary-ink: #0d0e12;
+  --primary-text: #f2c45a;
+  --focus: #f2c45a;
+
+  /* 차트 전용. 글자색으로 쓰지 않는다. */
+  --cat-1: #8aa2ff; /* 식비 */
+  --cat-2: #f08e68; /* 교통 */
+  --cat-3: #5fd38a; /* 생활 */
+  --cat-4: #f2c45a; /* 문화 */
+  --cat-5: #c49bff; /* 쇼핑 */
+  --cat-6: #4fd1cf; /* 의료 */
+  --cat-7: #ff8e9c; /* 구독 */
+  --cat-8: #a3a8b4; /* 기타 */
+
+  --elevation-sheet: 0 -8px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* 머스터드 이외 프리셋은 글자·포커스도 같은 색을 쓴다. */
+html[data-pt='cobalt'] {
+  --primary: var(--pt-cobalt);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-cobalt);
+  --focus: var(--pt-cobalt);
+}
+html[data-pt='indigo'] {
+  --primary: var(--pt-indigo);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-indigo);
+  --focus: var(--pt-indigo);
+}
+html[data-pt='teal'] {
+  --primary: var(--pt-teal);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-teal);
+  --focus: var(--pt-teal);
+}
+html[data-pt='sage'] {
+  --primary: var(--pt-sage);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-sage);
+  --focus: var(--pt-sage);
+}
+html[data-pt='terracotta'] {
+  --primary: var(--pt-terracotta);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-terracotta);
+  --focus: var(--pt-terracotta);
+}
+html[data-pt='coral'] {
+  --primary: var(--pt-coral);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-coral);
+  --focus: var(--pt-coral);
+}
+html[data-pt='charcoal'] {
+  --primary: var(--pt-charcoal);
+  --primary-ink: #ffffff;
+  --primary-text: var(--pt-charcoal);
+  --focus: var(--pt-charcoal);
+}
+html.dark[data-pt] {
+  --primary-ink: #0d0e12;
+}
+
+/* 글자 크기 5단계: rem으로 쓴 글자와 간격이 함께 커진다. */
+html[data-size='xs'] {
+  font-size: 75%;
+}
+html[data-size='s'] {
+  font-size: 87.5%;
+}
+html[data-size='m'] {
+  font-size: 100%;
+}
+html[data-size='l'] {
+  font-size: 112.5%;
+}
+html[data-size='xl'] {
+  font-size: 125%;
+}
+html[data-size='xl'] {
+  --tap: 56px;
+}

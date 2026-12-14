@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    // 대비 테스트가 토큰 값을 읽을 수 있게 한다(기본은 CSS를 비운다).
+    css: { include: /tokens\.css/ },
     setupFiles: './src/test/setup.ts',
   },
 })
