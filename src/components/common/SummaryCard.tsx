@@ -14,6 +14,8 @@ interface SummaryCardProps {
   meta?: string[]
   /** 예: 하루 권장 지출 */
   footer?: { label: string; amount: number }
+  /** 오른쪽 위 버튼. 카드 어디를 눌러도 실행된다. */
+  action?: { label: string; onClick: () => void }
 }
 
 export function SummaryCard({
@@ -22,14 +24,26 @@ export function SummaryCard({
   progress,
   meta = [],
   footer,
+  action,
 }: SummaryCardProps) {
   const filled = Math.min(100, Math.max(0, progress?.percent ?? 0))
   return (
     <section
       aria-label={label}
-      className="rounded-xl bg-primary p-5 text-primary-ink"
+      className="relative rounded-xl bg-primary p-5 text-primary-ink"
     >
-      <h2 className="text-label">{label}</h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-label">{label}</h2>
+        {action && (
+          <button
+            type="button"
+            onClick={action.onClick}
+            className="text-label underline after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
+          >
+            {action.label}
+          </button>
+        )}
+      </div>
       <AmountHero amount={amount} />
       {progress && (
         <div

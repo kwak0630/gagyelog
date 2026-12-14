@@ -11,20 +11,27 @@ export function sumExpense(transactions: readonly Transaction[]): number {
   }, 0)
 }
 
-/** 그 달에 적용되는 전체 예산. 나중에 바꾼 예산은 바꾼 달부터 적용된다. */
+/**
+ * 그 달에 적용되는 예산. 나중에 바꾼 예산은 바꾼 달부터 적용된다.
+ * 금액이 0이면 그 달부터 예산을 없앤 것으로 본다.
+ * @param categoryId 생략하면 전체 예산
+ */
 export function findMonthlyBudget(
   budgets: readonly Budget[],
   month: MonthString,
+  categoryId?: string,
 ): Budget | undefined {
-  return budgets
+  const latest = budgets
     .filter(
       (budget) =>
         budget.period === 'month' &&
-        !budget.categoryId &&
+        budget.categoryId === categoryId &&
         !budget.deletedAt &&
         budget.startMonth <= month,
     )
-    .sort((a, b) => b.startMonth.localeCompare(a.startMonth))[0]
+    .sort((a, b) => b.startMonth.localeCompare(a.startMonth))
+    .at(0)
+  return latest && latest.amount > 0 ? latest : undefined
 }
 
 interface BudgetPaceInput {

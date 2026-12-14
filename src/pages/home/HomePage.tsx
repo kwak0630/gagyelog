@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Avatar } from '@/components/common/Avatar'
 import { SummaryCard } from '@/components/common/SummaryCard'
 import { ListCard, TransactionRow } from '@/components/common/TransactionRow'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
 import type { Period } from '@/domain/period'
+import { BudgetSheet } from '@/features/budget'
 import { QuickFavorites } from '@/features/transaction'
 import { getIcon } from '@/lib/icons'
 import { useUiStore } from '@/stores/uiStore'
@@ -13,6 +15,7 @@ const MAX_UPCOMING = 3
 
 export function HomePage() {
   const home = useHome()
+  const [isBudgetSheetOpen, setBudgetSheetOpen] = useState(false)
   const openEntrySheet = useUiStore((state) => state.openEntrySheet)
   // IndexedDB는 금방 읽히므로 로딩 표시가 번쩍이지 않게 비워 둔다.
   if (!home) return <title>홈 · 가계log</title>
@@ -35,7 +38,10 @@ export function HomePage() {
         </div>
       </header>
 
-      <BudgetSummary summary={summary} />
+      <BudgetSummary
+        summary={summary}
+        onEdit={() => setBudgetSheetOpen(true)}
+      />
       <QuickFavorites />
 
       {upcoming.length > 0 && (
@@ -82,11 +88,23 @@ export function HomePage() {
           </p>
         </section>
       )}
+
+      <BudgetSheet
+        open={isBudgetSheetOpen}
+        onOpenChange={setBudgetSheetOpen}
+        period={period}
+        monthStartDay={monthStartDay}
+      />
     </div>
   )
 }
 
-function BudgetSummary({ summary }: { summary: HomeSummary }) {
+interface BudgetSummaryProps {
+  summary: HomeSummary
+  onEdit: () => void
+}
+
+function BudgetSummary({ summary, onEdit }: BudgetSummaryProps) {
   const { spent, budget, pace } = summary
   if (budget === undefined) {
     return (
@@ -94,6 +112,7 @@ function BudgetSummary({ summary }: { summary: HomeSummary }) {
         label="이번 달 지출"
         amount={spent}
         meta={['아직 정한 예산이 없어요', `${pace.daysLeft}일 남음`]}
+        action={{ label: '예산 정하기', onClick: onEdit }}
       />
     )
   }
@@ -107,6 +126,7 @@ function BudgetSummary({ summary }: { summary: HomeSummary }) {
         `${pace.daysLeft}일 남음`,
       ]}
       footer={getBudgetMessage(summary)}
+      action={{ label: '예산 바꾸기', onClick: onEdit }}
     />
   )
 }

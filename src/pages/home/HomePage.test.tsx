@@ -1,5 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it } from 'vitest'
+import { Toaster } from '@/components/common/Toaster'
 import { db } from '@/db/db'
 import { createEntity } from '@/db/entity'
 import { replaceWithSampleData, resetDatabase } from '@/db/sampleData'
@@ -66,4 +68,29 @@ it('예시 데이터를 넣을 수 있고 다시 넣어도 늘어나지 않는�
   expect(await db.transactions.count()).toBe(count)
   render(<HomePage />)
   expect(await screen.findByText('다가오는 결제')).toBeInTheDocument()
+})
+
+it('요약 카드에서 예산을 정하고 되돌릴 수 있다', async () => {
+  await db.transactions.add(makeTransaction({ date: today, amount: 30_000 }))
+  render(
+    <>
+      <HomePage />
+      <Toaster />
+    </>,
+  )
+  await userEvent.click(
+    await screen.findByRole('button', { name: '예산 정하기' }),
+  )
+  const sheet = within(await screen.findByRole('dialog', { name: /월 예산/ }))
+  await userEvent.type(
+    await sheet.findByRole('textbox', { name: '전체' }),
+    '300000',
+  )
+  await userEvent.type(sheet.getByRole('textbox', { name: '식비' }), '400000')
+  expect(sheet.getByText(/전체 예산보다 100,000원 많아요/)).toBeInTheDocument()
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  expect(await screen.findByText('예산 300,000원의 10%')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: '되돌리기' }))
+  expect(await screen.findByText('아직 정한 예산이 없어요')).toBeInTheDocument()
 })

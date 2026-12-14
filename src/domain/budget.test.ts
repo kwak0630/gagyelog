@@ -99,4 +99,10 @@ it('예산은 그 달까지 정한 것 중 가장 최근 것을 쓴다', () => {
   expect(findMonthlyBudget(budgets, '2026-11')?.id).toBe('2026-10')
   expect(findMonthlyBudget(budgets, '2026-12')?.id).toBe('2026-12')
   expect(findMonthlyBudget(budgets, '2026-09')).toBeUndefined()
+  expect(findMonthlyBudget(budgets, '2026-12', '식비')?.id).toBe('2026-11')
+
+  // 0원은 그 달부터 예산을 없앤 것
+  const removed = [...budgets, budget('2027-02', { amount: 0 })]
+  expect(findMonthlyBudget(removed, '2027-01')?.id).toBe('2027-01')
+  expect(findMonthlyBudget(removed, '2027-03')).toBeUndefined()
 })
