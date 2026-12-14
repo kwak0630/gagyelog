@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { DateString, MonthString } from '@/domain/model'
+import type { StatsUnit } from '@/domain/stats'
 
 /** 무엇을 적거나 고칠지 */
 export type EntrySheetTarget =
@@ -26,7 +27,15 @@ interface LedgerState {
   date?: DateString
 }
 
+interface StatsState {
+  unit: StatsUnit
+  /** 고른 기간의 시작일. 생략하면 지금 기간 */
+  start?: DateString
+}
+
 interface UiState {
+  stats: StatsState
+  setStats: (stats: StatsState) => void
   ledger: LedgerState
   updateLedger: (patch: Partial<LedgerState>) => void
   entrySheet: EntrySheetState
@@ -35,6 +44,8 @@ interface UiState {
 }
 
 export const useUiStore = create<UiState>()((set) => ({
+  stats: { unit: 'month' },
+  setStats: (stats) => set({ stats }),
   ledger: { view: 'calendar' },
   updateLedger: (patch) =>
     set(({ ledger }) => ({ ledger: { ...ledger, ...patch } })),

@@ -1,6 +1,8 @@
 export { EntrySheet } from './components/EntrySheet'
+export { DayCard } from './components/DayCard'
 export { EntryRowItem } from './components/EntryRowItem'
 export { QuickFavorites } from './components/QuickFavorites'
+export { formatTotals, groupByDay, type EntryDay } from './lib/entryDay'
 export {
   byLatest,
   createEntryRowBuilder,

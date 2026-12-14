@@ -32,7 +32,9 @@ it.each(['가계부', '통계', '자산', '더보기'])(
 
 it('어느 탭에서든 FAB로 입력 시트를 연다', async () => {
   renderApp('/stats')
-  await userEvent.click(screen.getByRole('button', { name: '내역 추가' }))
+  await userEvent.click(
+    await screen.findByRole('button', { name: '내역 추가' }),
+  )
   const sheet = await screen.findByRole('dialog', { name: '직접 입력' })
   await userEvent.keyboard('{Escape}')
   await waitFor(() => expect(sheet).not.toBeInTheDocument())

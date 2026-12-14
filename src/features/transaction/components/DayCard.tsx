@@ -1,11 +1,11 @@
 import { ListCard } from '@/components/common/TransactionRow'
 import { formatDay } from '@/domain/date'
 import type { DateString } from '@/domain/model'
-import { EntryRowItem } from '@/features/transaction'
-import { formatTotals, type LedgerDay } from './ledgerMonth'
+import { formatTotals, type EntryDay } from '../lib/entryDay'
+import { EntryRowItem } from './EntryRowItem'
 
 interface DayCardProps {
-  day: LedgerDay
+  day: EntryDay
   today: DateString
 }
 

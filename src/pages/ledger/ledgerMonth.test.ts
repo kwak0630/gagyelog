@@ -4,7 +4,6 @@ import { getPeriodOfMonth } from '@/domain/period'
 import { makeAccount, makeTemplate, makeTransaction } from '@/domain/testing'
 import {
   buildLedgerMonth,
-  formatTotals,
   getCalendarCells,
   type LedgerData,
 } from './ledgerMonth'
@@ -75,9 +74,4 @@ it('주 시작 요일과 월 시작일에 맞춰 달력을 채운다', () => {
   const custom = getCalendarCells(getPeriodOfMonth('2026-12', 25), 1)
   expect(custom.slice(0, 3)).toEqual([undefined, undefined, '2026-11-25'])
   expect(custom.at(-1)).toBe('2026-12-24')
-})
-
-it('수입과 지출 중 있는 것만 쓴다', () => {
-  expect(formatTotals({ income: 35_000, expense: 500 })).toBe('+35,000 −500원')
-  expect(formatTotals({ income: 0, expense: 0 })).toBeUndefined()
 })

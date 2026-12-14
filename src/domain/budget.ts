@@ -64,8 +64,6 @@ export interface BudgetPace {
   daysLeft: number
   /** 하루 권장 지출. 읽기 쉽게 10원 단위로 내린다. 쓸 돈이 없으면 0 */
   dailyAllowance: number
-  /** 지금 속도로 쓰면 기간 끝에 예상되는 지출 */
-  projected: number
 }
 
 export function calculateBudgetPace({
@@ -76,9 +74,10 @@ export function calculateBudgetPace({
   today,
 }: BudgetPaceInput): BudgetPace {
   const totalDays = countDays(period.start, period.end)
-  const clampDays = (days: number) => Math.min(totalDays, Math.max(0, days))
-  const daysLeft = clampDays(countDays(today, period.end))
-  const elapsedDays = clampDays(countDays(period.start, today))
+  const daysLeft = Math.min(
+    totalDays,
+    Math.max(0, countDays(today, period.end)),
+  )
   const remaining = budget - spent
   const available = Math.max(0, remaining - scheduled)
 
@@ -89,7 +88,5 @@ export function calculateBudgetPace({
     daysLeft,
     dailyAllowance:
       daysLeft > 0 ? Math.floor(available / daysLeft / 10) * 10 : 0,
-    projected:
-      elapsedDays > 0 ? Math.round((spent * totalDays) / elapsedDays) : 0,
   }
 }

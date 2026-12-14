@@ -6,13 +6,9 @@ import {
   formatTransactionAmount,
 } from '@/domain/money'
 import type { Period } from '@/domain/period'
+import { DayCard, type EntryDay } from '@/features/transaction'
 import { cn } from '@/lib/utils'
-import { DayCard } from './DayCard'
-import {
-  getCalendarCells,
-  type LedgerDay,
-  type LedgerMonth,
-} from './ledgerMonth'
+import { getCalendarCells, type LedgerMonth } from './ledgerMonth'
 
 interface LedgerCalendarProps {
   ledger: LedgerMonth
@@ -86,7 +82,7 @@ export function LedgerCalendar({
 
 interface DayCellProps {
   date: DateString
-  day?: LedgerDay
+  day?: EntryDay
   /** 달이 바뀌는 날은 '12/1'로 보여준다. */
   showsMonth: boolean
   today: DateString

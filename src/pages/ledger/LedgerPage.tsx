@@ -1,10 +1,8 @@
-import { addMonths, format } from 'date-fns'
 import { ChevronLeft, ChevronRight, RotateCcw, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
-import { toDate } from '@/domain/date'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
-import { formatPeriod } from '@/domain/period'
+import { formatPeriod, shiftMonth } from '@/domain/period'
 import { useUiStore, type LedgerView } from '@/stores/uiStore'
 import { LedgerCalendar } from './LedgerCalendar'
 import { LedgerList } from './LedgerList'
@@ -32,7 +30,7 @@ export function LedgerPage() {
   function moveMonth(step: number) {
     // 화면에 보이는 달이 아니라 마지막으로 고른 달에서 움직여 빠르게 눌러도 건너뛰지 않는다.
     const base = useUiStore.getState().ledger.month ?? currentMonth
-    const next = format(addMonths(toDate(`${base}-01`), step), 'yyyy-MM')
+    const next = shiftMonth(base, step)
     updateLedger({
       month: next === currentMonth ? undefined : next,
       date: undefined,

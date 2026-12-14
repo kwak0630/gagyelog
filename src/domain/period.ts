@@ -9,12 +9,19 @@ import {
 import { toDate, toDateString } from './date'
 import type { DateString, MonthString } from './model'
 
-/** 시작일과 끝일을 모두 포함하는 예산 기간 */
-export interface Period {
-  month: MonthString
+/** 시작일과 끝일을 모두 포함한다. */
+export interface DateRange {
   start: DateString
   end: DateString
 }
+
+/** 예산 기간 */
+export interface Period extends DateRange {
+  month: MonthString
+}
+
+export const shiftMonth = (month: MonthString, step: number): MonthString =>
+  format(addMonths(toDate(`${month}-01`), step), 'yyyy-MM')
 
 /** 그 달에 없는 날이면 말일로 당긴다. */
 export function clampDayOfMonth(month: Date, day: number): Date {
@@ -64,7 +71,7 @@ export function countDays(start: DateString, end: DateString): number {
 }
 
 /** '11/25 ~ 12/24' */
-export function formatPeriod({ start, end }: Period): string {
+export function formatPeriod({ start, end }: DateRange): string {
   const short = (date: DateString) =>
     date.slice(5).split('-').map(Number).join('/')
   return `${short(start)} ~ ${short(end)}`

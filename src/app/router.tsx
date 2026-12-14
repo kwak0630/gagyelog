@@ -6,7 +6,6 @@ import { SearchPage } from '@/pages/ledger/SearchPage'
 import { FavoritesPage } from '@/pages/more/FavoritesPage'
 import { MorePage } from '@/pages/more/MorePage'
 import { RecurringPage } from '@/pages/more/RecurringPage'
-import { StatsPage } from '@/pages/stats/StatsPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
 import { Providers } from './Providers'
@@ -50,7 +49,20 @@ export const routes: RouteObject[] = [
           { path: '/', Component: HomePage },
           { path: '/ledger', Component: LedgerPage },
           { path: '/ledger/search', Component: SearchPage },
-          { path: '/stats', Component: StatsPage },
+          // 차트 라이브러리가 커서 통계를 열 때 받는다.
+          {
+            path: '/stats',
+            lazy: async () => ({
+              Component: (await import('@/pages/stats/StatsPage')).StatsPage,
+            }),
+          },
+          {
+            path: '/stats/:key',
+            lazy: async () => ({
+              Component: (await import('@/pages/stats/CategoryPage'))
+                .CategoryPage,
+            }),
+          },
           { path: '/assets', Component: AssetsPage },
           { path: '/more', Component: MorePage },
           { path: '/more/recurring', Component: RecurringPage },

@@ -19,7 +19,6 @@ it('하루 권장 지출은 예정 지출을 빼고 오늘을 포함한 남은 �
     remaining: 580_000,
     daysLeft: 18,
     dailyAllowance: 30_000,
-    projected: 930_000,
   })
 })
 
@@ -51,9 +50,9 @@ it('다 쓰기 전에는 100%로 보이지 않는다', () => {
 })
 
 it.each([
-  ['지난 기간', '2027-01-05', 0, 50_000],
-  ['아직 오지 않은 기간', '2026-11-20', 31, 0],
-])('%s도 계산할 수 있다', (_, today, daysLeft, projected) => {
+  ['지난 기간', '2027-01-05', 0],
+  ['아직 오지 않은 기간', '2026-11-20', 31],
+])('%s도 계산할 수 있다', (_, today, daysLeft) => {
   expect(
     calculateBudgetPace({
       budget: 100_000,
@@ -62,7 +61,7 @@ it.each([
       period,
       today,
     }),
-  ).toMatchObject({ daysLeft, projected })
+  ).toMatchObject({ daysLeft })
 })
 
 it('지출 합계는 환불과 이체 수수료를 반영하고 나머지는 뺀다', () => {
