@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | 빌드 | Vite + React + TypeScript (strict) | 패키지 매니저 **pnpm** |
 | 스타일 | TailwindCSS v4 + shadcn/ui | 토큰은 CSS 변수 → `@theme`로 연결. `tailwind.config.js` 없이 CSS-first |
-| 라우팅 | React Router | 하단 탭 5개 = 최상위 라우트 |
+| 라우팅 | React Router 7 | 하단 탭 5개 = 최상위 라우트. 8은 Node 22.22+가 필요해 안정 버전인 7을 쓴다 |
 | 로컬 DB | Dexie (+ dexie-react-hooks `useLiveQuery`) | **데이터의 단일 출처** |
 | UI 상태 | Zustand | 시트 열림, 선택 월, 설정 캐시 등 UI 상태만 |
 | 서버 상태 | TanStack Query | 환율 API 등 외부 요청 전용. 로컬 DB 데이터에는 쓰지 않는다 |
@@ -154,7 +154,7 @@ html.dark[data-pt="teal"] { --primary-ink:#0d0e12; }
 | 스타일 | size / line-height | weight | 용도 |
 | --- | --- | --- | --- |
 | `amount-hero` | min(2.5rem, 11.5vw) / 2.875rem, -0.02em, **font-num** | 500 | 이번 달 지출, 통계 예상액, 입력 금액. 뒤의 "원"은 sans 0.55em, 600 |
-| `amount` | 1rem / 1.5rem | 600 | 내역 금액 |
+| `amount` | 1rem / 1.5rem | 400 | 내역 금액 |
 | `title-lg` | 1.375rem / 1.875rem, -0.01em | 700 | 화면 제목 |
 | `title` | 1.125rem / 1.625rem | 600 | 섹션·카드 제목 |
 | `body` | 1rem / 1.5rem | 400 | 본문, 내역 이름 |

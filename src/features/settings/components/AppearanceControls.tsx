@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   FONT_SCALES,
   POINT_COLORS,
@@ -8,11 +7,7 @@ import {
   type ThemeMode,
 } from '@/domain/model'
 import { cn } from '@/lib/utils'
-import {
-  loadAppearance,
-  saveAppearance,
-  type Appearance,
-} from '../lib/appearance'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 const THEME_LABELS: Record<ThemeMode, string> = {
   system: '시스템',
@@ -82,13 +77,8 @@ function Choice<T extends string>({
 }
 
 export function AppearanceControls() {
-  const [appearance, setAppearance] = useState(loadAppearance)
-
-  function update(patch: Partial<Appearance>) {
-    const next = { ...appearance, ...patch }
-    saveAppearance(next)
-    setAppearance(next)
-  }
+  const appearance = useSettingsStore((state) => state.appearance)
+  const update = useSettingsStore((state) => state.updateAppearance)
 
   return (
     <div className="space-y-3">

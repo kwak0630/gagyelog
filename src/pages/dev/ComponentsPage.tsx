@@ -119,7 +119,7 @@ export function ComponentsPage() {
       <div className="flex justify-end">
         <Fab onClick={openSheet} />
       </div>
-      <TabBar currentPath="/" />
+      <TabBar />
 
       <BottomSheet
         open={isSheetOpen}

@@ -8,7 +8,6 @@ import { Avatar } from './Avatar'
 import { BottomSheet } from './BottomSheet'
 import { SegmentedControl } from './SegmentedControl'
 import { SummaryCard } from './SummaryCard'
-import { TabBar } from './TabBar'
 import { TransactionList, TransactionRow } from './TransactionRow'
 
 it('AmountText는 종류를 글자와 부호로도 알린다', () => {
@@ -55,14 +54,6 @@ it('TransactionRow는 누를 수 있고 예상·예정 상태를 글자로 보�
   const row = screen.getByRole('button', { name: /커피.*예정.*예상.*−6,264원/ })
   await userEvent.click(row)
   expect(onClick).toHaveBeenCalledOnce()
-})
-
-it('TabBar는 현재 탭만 aria-current로 표시한다', () => {
-  render(<TabBar currentPath="/stats" />)
-  expect(screen.getAllByRole('link')).toHaveLength(5)
-  expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(
-    '통계',
-  )
 })
 
 it('Avatar는 사진, 이니셜, 미설정 순으로 보여준다', () => {

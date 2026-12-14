@@ -1,0 +1,50 @@
+import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AssetsPage } from '@/pages/assets/AssetsPage'
+import { HomePage } from '@/pages/home/HomePage'
+import { LedgerPage } from '@/pages/ledger/LedgerPage'
+import { MorePage } from '@/pages/more/MorePage'
+import { StatsPage } from '@/pages/stats/StatsPage'
+import { AppLayout } from './AppLayout'
+import { ErrorPage } from './ErrorPage'
+
+// 개발 서버에서만 여는 확인 화면. 빌드 결과에는 들어가지 않는다.
+const devRoutes: RouteObject[] = import.meta.env.DEV
+  ? [
+      {
+        path: '/dev/tokens',
+        lazy: async () => ({
+          Component: (await import('@/pages/dev/TokensPage')).TokensPage,
+        }),
+      },
+      {
+        path: '/dev/components',
+        lazy: async () => ({
+          Component: (await import('@/pages/dev/ComponentsPage'))
+            .ComponentsPage,
+        }),
+      },
+    ]
+  : []
+
+export const routes: RouteObject[] = [
+  {
+    ErrorBoundary: ErrorPage,
+    // 개발용 화면을 바로 열 때 잠깐 보일 빈 화면
+    HydrateFallback: () => null,
+    children: [
+      {
+        Component: AppLayout,
+        children: [
+          { path: '/', Component: HomePage },
+          { path: '/ledger', Component: LedgerPage },
+          { path: '/stats', Component: StatsPage },
+          { path: '/assets', Component: AssetsPage },
+          { path: '/more', Component: MorePage },
+        ],
+      },
+      ...devRoutes,
+    ],
+  },
+]
+
+export const createAppRouter = () => createBrowserRouter(routes)

@@ -68,11 +68,7 @@ export function TransactionRow({
           {isEstimated && <Badge>예상</Badge>}
         </span>
       </span>
-      <AmountText
-        kind={kind}
-        amount={amount}
-        className={cn(isScheduled && 'font-normal')}
-      />
+      <AmountText kind={kind} amount={amount} />
     </>
   )
   const rowClass = 'flex min-h-tap w-full items-center gap-3 py-3 text-left'
