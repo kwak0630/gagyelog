@@ -15,10 +15,10 @@ beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn())
 })
 
-it.each(['가계부', '통계', '자산', '더보기', '홈'])(
+it.each(['가계부', '통계', '자산', '더보기'])(
   '%s 탭을 누르면 화면, 현재 탭, 문서 제목이 바뀐다',
   async (name) => {
-    renderApp(name === '홈' ? '/more' : '/')
+    renderApp()
     await userEvent.click(screen.getByRole('link', { name }))
     expect(
       await screen.findByRole('heading', { level: 1, name }),

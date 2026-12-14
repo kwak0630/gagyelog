@@ -1,4 +1,4 @@
-import type { DateString, Transaction } from './model'
+import type { Budget, DateString, MonthString, Transaction } from './model'
 import { countDays, type Period } from './period'
 
 /** 지출 합계. 이체 원금과 잔액 보정은 빼고 이체 수수료는 넣는다. */
@@ -9,6 +9,22 @@ export function sumExpense(transactions: readonly Transaction[]): number {
     if (kind === 'transfer') return sum + fee
     return sum
   }, 0)
+}
+
+/** 그 달에 적용되는 전체 예산. 나중에 바꾼 예산은 바꾼 달부터 적용된다. */
+export function findMonthlyBudget(
+  budgets: readonly Budget[],
+  month: MonthString,
+): Budget | undefined {
+  return budgets
+    .filter(
+      (budget) =>
+        budget.period === 'month' &&
+        !budget.categoryId &&
+        !budget.deletedAt &&
+        budget.startMonth <= month,
+    )
+    .sort((a, b) => b.startMonth.localeCompare(a.startMonth))[0]
 }
 
 interface BudgetPaceInput {
@@ -28,7 +44,7 @@ export interface BudgetPace {
   remaining: number
   /** 오늘을 포함한 남은 일수 */
   daysLeft: number
-  /** 하루 권장 지출. 쓸 돈이 없으면 0 */
+  /** 하루 권장 지출. 읽기 쉽게 10원 단위로 내린다. 쓸 돈이 없으면 0 */
   dailyAllowance: number
   /** 지금 속도로 쓰면 기간 끝에 예상되는 지출 */
   projected: number
@@ -53,7 +69,8 @@ export function calculateBudgetPace({
       budget > 0 ? Math.floor((spent * 100) / budget) : spent > 0 ? 100 : 0,
     remaining,
     daysLeft,
-    dailyAllowance: daysLeft > 0 ? Math.floor(available / daysLeft) : 0,
+    dailyAllowance:
+      daysLeft > 0 ? Math.floor(available / daysLeft / 10) * 10 : 0,
     projected:
       elapsedDays > 0 ? Math.round((spent * totalDays) / elapsedDays) : 0,
   }

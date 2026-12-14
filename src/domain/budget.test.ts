@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { calculateBudgetPace, sumExpense } from './budget'
+import { calculateBudgetPace, findMonthlyBudget, sumExpense } from './budget'
+import type { Budget } from './model'
 import { makeTransaction } from './testing'
 
 const period = { month: '2026-12', start: '2026-12-01', end: '2026-12-31' }
@@ -75,4 +76,27 @@ it('지출 합계는 환불과 이체 수수료를 반영하고 나머지는 뺀
       makeTransaction({ amount: 9_000, deletedAt: 1 }),
     ]),
   ).toBe(40_500)
+})
+
+it('예산은 그 달까지 정한 것 중 가장 최근 것을 쓴다', () => {
+  const budget = (startMonth: string, patch: Partial<Budget> = {}): Budget => ({
+    id: startMonth,
+    createdAt: 0,
+    updatedAt: 0,
+    deviceId: 'test',
+    period: 'month',
+    amount: 1,
+    startMonth,
+    carryOver: false,
+    ...patch,
+  })
+  const budgets = [
+    budget('2026-10'),
+    budget('2027-01'),
+    budget('2026-12'),
+    budget('2026-11', { categoryId: '식비' }),
+  ]
+  expect(findMonthlyBudget(budgets, '2026-11')?.id).toBe('2026-10')
+  expect(findMonthlyBudget(budgets, '2026-12')?.id).toBe('2026-12')
+  expect(findMonthlyBudget(budgets, '2026-09')).toBeUndefined()
 })

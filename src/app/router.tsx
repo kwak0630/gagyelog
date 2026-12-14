@@ -23,6 +23,13 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
             .ComponentsPage,
         }),
       },
+      {
+        path: '/dev/data',
+        lazy: async () => ({
+          Component: (await import('@/pages/dev/SampleDataPage'))
+            .SampleDataPage,
+        }),
+      },
     ]
   : []
 

@@ -1,10 +1,125 @@
-import { PageHeader } from '@/components/common/PageHeader'
+import { Avatar } from '@/components/common/Avatar'
+import { SummaryCard } from '@/components/common/SummaryCard'
+import { ListCard, TransactionRow } from '@/components/common/TransactionRow'
+import { formatMoney, formatTransactionAmount } from '@/domain/money'
+import type { Period } from '@/domain/period'
+import { getIcon } from '@/lib/icons'
+import type { HomeSummary } from './homeSummary'
+import { useHome } from './useHome'
+
+const MAX_UPCOMING = 3
 
 export function HomePage() {
+  const home = useHome()
+  // IndexedDB는 금방 읽히므로 로딩 표시가 번쩍이지 않게 비워 둔다.
+  if (!home) return <title>홈 · 가계log</title>
+
+  const { profileName, period, monthStartDay, summary } = home
+  const { upcoming, today } = summary
+
   return (
-    <>
-      <PageHeader title="홈" />
-      <p className="text-ink-muted">이번 달 요약을 준비하고 있어요.</p>
-    </>
+    <div className="space-y-4">
+      <title>홈 · 가계log</title>
+      <header className="flex min-h-tap items-center gap-3 pt-2">
+        <Avatar name={profileName} />
+        <div>
+          <h1 className="text-title-lg">{Number(period.month.slice(5))}월</h1>
+          <p className="text-caption text-ink-muted">
+            {monthStartDay === 1 ? '개인 가계부' : formatPeriod(period)}
+          </p>
+        </div>
+      </header>
+
+      <BudgetSummary summary={summary} />
+
+      {upcoming.length > 0 && (
+        <ListCard title="다가오는 결제" aside={`${upcoming.length}건`}>
+          {upcoming.slice(0, MAX_UPCOMING).map((row) => (
+            <TransactionRow
+              key={row.id}
+              icon={`${Number(row.date.slice(8))}일`}
+              title={row.title}
+              meta={row.meta}
+              kind={row.kind}
+              amount={row.amount}
+              isEstimated={row.isEstimated}
+              isScheduled
+            />
+          ))}
+        </ListCard>
+      )}
+
+      {today.rows.length > 0 ? (
+        <ListCard
+          title="오늘"
+          aside={`${formatTransactionAmount('expense', today.spent)}원`}
+        >
+          {today.rows.map((row) => (
+            <TransactionRow
+              key={row.id}
+              icon={getIcon(row.iconName)}
+              title={row.title}
+              meta={row.meta}
+              kind={row.kind}
+              amount={row.amount}
+              isEstimated={row.isEstimated}
+            />
+          ))}
+        </ListCard>
+      ) : (
+        <section aria-label="오늘" className="rounded-lg bg-surface p-4">
+          <h2 className="text-body font-semibold">오늘</h2>
+          <p className="mt-1 text-ink-muted">
+            아직 적은 내역이 없어요. + 버튼으로 적어 보세요.
+          </p>
+        </section>
+      )}
+    </div>
   )
+}
+
+function BudgetSummary({ summary }: { summary: HomeSummary }) {
+  const { spent, budget, pace } = summary
+  if (budget === undefined) {
+    return (
+      <SummaryCard
+        label="이번 달 지출"
+        amount={spent}
+        meta={['아직 정한 예산이 없어요', `${pace.daysLeft}일 남음`]}
+      />
+    )
+  }
+  return (
+    <SummaryCard
+      label="이번 달 지출"
+      amount={spent}
+      progress={{ label: '예산 사용률', percent: pace.percent }}
+      meta={[
+        `예산 ${formatMoney(budget)}원의 ${pace.percent}%`,
+        `${pace.daysLeft}일 남음`,
+      ]}
+      footer={getBudgetMessage(summary)}
+    />
+  )
+}
+
+function getBudgetMessage({ pace, scheduled }: HomeSummary) {
+  if (pace.remaining < 0) {
+    return { label: '예산을 이만큼 넘었어요', amount: -pace.remaining }
+  }
+  if (scheduled > pace.remaining) {
+    return {
+      label: '예정된 결제까지 하면 모자라요',
+      amount: scheduled - pace.remaining,
+    }
+  }
+  return {
+    label: '하루에 이만큼 쓰면 딱 맞아요',
+    amount: pace.dailyAllowance,
+  }
+}
+
+function formatPeriod({ start, end }: Period) {
+  const short = (date: string) => date.slice(5).split('-').map(Number).join('/')
+  return `${short(start)} ~ ${short(end)}`
 }

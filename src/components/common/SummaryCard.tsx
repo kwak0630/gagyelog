@@ -1,3 +1,4 @@
+import { formatMoney } from '@/domain/money'
 import { AmountHero } from './AmountText'
 
 interface SummaryCardProps {
@@ -11,6 +12,8 @@ interface SummaryCardProps {
   }
   /** 예: 예산의 62%, 12일 남았어요 */
   meta?: string[]
+  /** 예: 하루 권장 지출 */
+  footer?: { label: string; amount: number }
 }
 
 export function SummaryCard({
@@ -18,6 +21,7 @@ export function SummaryCard({
   amount,
   progress,
   meta = [],
+  footer,
 }: SummaryCardProps) {
   const filled = Math.min(100, Math.max(0, progress?.percent ?? 0))
   return (
@@ -49,6 +53,14 @@ export function SummaryCard({
             <span key={text}>{text}</span>
           ))}
         </div>
+      )}
+      {footer && (
+        <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 border-t border-primary-ink/25 pt-3 text-label">
+          <span>{footer.label}</span>
+          <span className="text-body font-semibold tabular-nums">
+            {formatMoney(footer.amount)}원
+          </span>
+        </p>
       )}
     </section>
   )
