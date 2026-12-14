@@ -5,7 +5,14 @@ import type { StatsUnit } from '@/domain/stats'
 /** 무엇을 적거나 고칠지 */
 export type EntrySheetTarget =
   /** date를 생략하면 오늘 */
-  | { type: 'new'; date?: DateString }
+  | {
+      type: 'new'
+      date?: DateString
+      /** 생략하면 최근에 쓴 계좌 */
+      accountId?: string
+      /** 카드 대금처럼 값을 채워 여는 이체 */
+      transfer?: { accountId?: string; toAccountId: string; amount: number }
+    }
   | { type: 'transaction'; id: string }
   | { type: 'rule'; id: string }
 

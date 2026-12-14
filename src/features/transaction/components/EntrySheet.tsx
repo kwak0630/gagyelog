@@ -3,16 +3,18 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BottomSheet } from '@/components/common/BottomSheet'
 import { db } from '@/db/db'
 import { toDateString } from '@/domain/date'
-import type { Account, DateString, Transaction } from '@/domain/model'
+import type { Account, Transaction } from '@/domain/model'
 import { getNextDate, toRepeatChoice } from '@/features/recurring'
 import { useUiStore, type EntrySheetTarget } from '@/stores/uiStore'
 import {
+  changeCurrency,
   createDraft,
   draftFromTemplate,
   draftFromTransaction,
   type EntryDraft,
 } from '../lib/entryDraft'
 import type { EntryTarget } from '../lib/saveEntry'
+import { AdjustmentDetail } from './AdjustmentDetail'
 import { EntryForm } from './EntryForm'
 
 const HISTORY_SIZE = 500
@@ -52,6 +54,18 @@ function EntryLoader({ target, onClose }: EntryLoaderProps) {
     return <p className="pb-4 text-ink-muted">이미 없는 내역이에요.</p>
   }
   const { entry, ...options } = data
+  if (entry.type === 'adjustment') {
+    return (
+      <AdjustmentDetail
+        transaction={entry.transaction}
+        accountName={
+          options.accounts.find(({ id }) => id === entry.transaction.accountId)
+            ?.name
+        }
+        onClose={onClose}
+      />
+    )
+  }
   return (
     <EntryForm
       {...options}
@@ -89,22 +103,31 @@ async function loadEntry(sheetTarget: EntrySheetTarget) {
   }
 }
 
+type LoadedEntry =
+  | { type: 'form'; target: EntryTarget; draft: EntryDraft }
+  | { type: 'adjustment'; transaction: Transaction }
+
 async function loadDraft(
   sheetTarget: EntrySheetTarget,
   accounts: Account[],
   history: Transaction[],
-): Promise<{ target: EntryTarget; draft: EntryDraft } | undefined> {
+): Promise<LoadedEntry | undefined> {
   switch (sheetTarget.type) {
     case 'new':
       return {
+        type: 'form',
         target: { type: 'new' },
-        draft: createNewDraft(accounts, history, sheetTarget.date),
+        draft: createNewDraft(accounts, history, sheetTarget),
       }
     case 'transaction': {
       const transaction = await db.transactions.get(sheetTarget.id)
       if (!transaction) return undefined
+      if (transaction.kind === 'adjust') {
+        return { type: 'adjustment', transaction }
+      }
       const tagNames = await getTagNames(transaction.tagIds)
       return {
+        type: 'form',
         target: { type: 'transaction', transaction },
         draft: draftFromTransaction(transaction, tagNames),
       }
@@ -114,6 +137,7 @@ async function loadDraft(
       if (!rule) return undefined
       const tagNames = await getTagNames(rule.template.tagIds)
       return {
+        type: 'form',
         target: { type: 'rule', rule },
         draft: {
           ...draftFromTemplate(
@@ -136,18 +160,32 @@ async function getTagNames(ids: string[]): Promise<string[]> {
 function createNewDraft(
   accounts: Account[],
   history: Transaction[],
-  date?: DateString,
-) {
+  { date, accountId, transfer }: Extract<EntrySheetTarget, { type: 'new' }>,
+): EntryDraft {
   const usable = accounts.filter((a) => !a.isHidden && !a.deletedAt)
   // 가장 최근에 적은 거래의 계좌를 기본값으로 쓴다.
   const latest = history.reduce<Transaction | undefined>(
     (a, b) => (a && a.createdAt >= b.createdAt ? a : b),
     undefined,
   )
-  const account = usable.find(({ id }) => id === latest?.accountId) ?? usable[0]
+  const account =
+    accounts.find(({ id, deletedAt }) => id === accountId && !deletedAt) ??
+    usable.find(({ id }) => id === latest?.accountId) ??
+    usable[0]
   const now = new Date()
   const today = toDateString(now)
   // 다른 날에 쓴 시각은 알 수 없으니 비워 둔다.
   const time = !date || date === today ? format(now, 'HH:mm') : ''
-  return createDraft(date ?? today, time, account?.id ?? '')
+  const draft = createDraft(date ?? today, time, account?.id ?? '')
+  if (transfer) {
+    return {
+      ...draft,
+      kind: 'transfer',
+      expression: String(transfer.amount),
+      content: '카드 대금',
+      accountId: usable.find(({ id }) => id === transfer.accountId)?.id ?? '',
+      toAccountId: transfer.toAccountId,
+    }
+  }
+  return changeCurrency(draft, account?.defaultCurrency ?? 'KRW')
 }

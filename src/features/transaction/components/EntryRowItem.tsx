@@ -24,7 +24,7 @@ export function EntryRowItem({ row, showsDate = false }: EntryRowItemProps) {
       amount={row.amount}
       isEstimated={row.isEstimated}
       isScheduled={row.isScheduled}
-      onClick={target ? () => openEntrySheet(target) : undefined}
+      onClick={() => openEntrySheet(target)}
     />
   )
 }

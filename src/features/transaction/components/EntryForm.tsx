@@ -1,4 +1,5 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type KeyboardEvent } from 'react'
+import { CheckField, Field } from '@/components/common/FormField'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { Button } from '@/components/ui/button'
 import { pressKey, type CalculatorKey } from '@/domain/calculator'
@@ -8,7 +9,6 @@ import { useFxRate } from '@/features/fx'
 import { REPEAT_OPTIONS } from '@/features/recurring'
 import { showUndoToast } from '@/lib/toast'
 import { useToday } from '@/lib/useToday'
-import { cn } from '@/lib/utils'
 import {
   changeCurrency,
   changeKind,
@@ -73,6 +73,22 @@ export function EntryForm({
   function update(patch: Partial<EntryDraft>) {
     setDraft((current) => ({ ...current, ...patch }))
     setError('')
+  }
+
+  /** 계좌의 기본 통화를 따라간다. 금액을 적었거나 통화를 직접 골랐으면 그대로 둔다. */
+  function changeAccount(accountId: string) {
+    const getCurrency = (id: string) =>
+      accounts.find((account) => account.id === id)?.defaultCurrency ?? 'KRW'
+    const followsAccount =
+      !isTransfer &&
+      draft.expression === '' &&
+      draft.currency === getCurrency(draft.accountId)
+    update({
+      ...(followsAccount
+        ? changeCurrency(draft, getCurrency(accountId))
+        : undefined),
+      accountId,
+    })
   }
 
   function press(key: CalculatorKey) {
@@ -285,7 +301,7 @@ export function EntryForm({
           }
           accounts={accounts}
           value={draft.accountId}
-          onChange={(accountId) => update({ accountId })}
+          onChange={changeAccount}
         />
 
         {isTransfer && (
@@ -415,41 +431,6 @@ export function EntryForm({
 }
 
 const inputClass = 'min-h-tap w-full min-w-0 flex-1 bg-transparent'
-
-interface FieldProps {
-  label: string
-  className?: string
-  children: ReactNode
-}
-
-function Field({ label, className, children }: FieldProps) {
-  return (
-    <label className={cn('flex min-w-0 flex-1 items-center gap-3', className)}>
-      <span className="w-20 shrink-0 text-label text-ink-muted">{label}</span>
-      {children}
-    </label>
-  )
-}
-
-interface CheckFieldProps {
-  label: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-}
-
-function CheckField({ label, checked, onChange }: CheckFieldProps) {
-  return (
-    <label className="flex min-h-tap items-center gap-3 text-label">
-      <input
-        type="checkbox"
-        className="size-5 accent-primary-text"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      {label}
-    </label>
-  )
-}
 
 interface AccountFieldProps {
   label: string

@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AccountPage } from '@/pages/assets/AccountPage'
 import { AssetsPage } from '@/pages/assets/AssetsPage'
 import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
             }),
           },
           { path: '/assets', Component: AssetsPage },
+          { path: '/assets/:id', Component: AccountPage },
           { path: '/more', Component: MorePage },
           { path: '/more/recurring', Component: RecurringPage },
           { path: '/more/favorites', Component: FavoritesPage },

@@ -29,7 +29,7 @@ export interface EntryRowSources {
 export interface EntryRow {
   id: string
   /** 누르면 고칠 대상 */
-  target?: EntrySheetTarget
+  target: EntrySheetTarget
   date: DateString
   time?: string
   kind: TransactionKind
@@ -89,7 +89,7 @@ export function createEntryRowBuilder(
     const to = accountNames.get(source.toAccountId ?? '')
     return {
       id,
-      target: kind === 'adjust' ? undefined : target,
+      target,
       date,
       time,
       kind,

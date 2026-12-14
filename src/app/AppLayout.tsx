@@ -1,4 +1,4 @@
-import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation, useMatch } from 'react-router'
 import { Fab } from '@/components/common/Fab'
 import { TabBar } from '@/components/common/TabBar'
 import { Toaster } from '@/components/common/Toaster'
@@ -18,6 +18,9 @@ export function AppLayout() {
       ? ledger.date
       : undefined
 
+  // 계좌 화면에서는 그 계좌로 적는다.
+  const accountId = useMatch('/assets/:id')?.params.id
+
   useRecurringSync(useToday())
 
   return (
@@ -32,7 +35,7 @@ export function AppLayout() {
         <div className="mr-1 self-end">
           <Fab
             label={date && `${Number(date.slice(8))}일에 내역 추가`}
-            onClick={() => openEntrySheet({ type: 'new', date })}
+            onClick={() => openEntrySheet({ type: 'new', date, accountId })}
           />
         </div>
         <TabBar />

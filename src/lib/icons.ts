@@ -1,10 +1,14 @@
 import {
   ArrowLeftRight,
   Banknote,
+  ChartLine,
+  CreditCard,
   Ellipsis,
   Gift,
+  HandCoins,
   Landmark,
   Percent,
+  PiggyBank,
   Repeat,
   Scale,
   ShoppingBag,
@@ -13,6 +17,7 @@ import {
   Ticket,
   TrainFront,
   Utensils,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -20,10 +25,14 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   'arrow-left-right': ArrowLeftRight,
   banknote: Banknote,
+  'chart-line': ChartLine,
+  'credit-card': CreditCard,
   ellipsis: Ellipsis,
   gift: Gift,
+  'hand-coins': HandCoins,
   landmark: Landmark,
   percent: Percent,
+  'piggy-bank': PiggyBank,
   repeat: Repeat,
   scale: Scale,
   'shopping-bag': ShoppingBag,
@@ -32,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   ticket: Ticket,
   'train-front': TrainFront,
   utensils: Utensils,
+  wallet: Wallet,
 }
 
 export function getIcon(name: string | undefined): LucideIcon {

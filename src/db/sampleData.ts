@@ -52,8 +52,9 @@ export function createSampleData(today: DateString) {
     ...createEntity(),
     groupId: seed.accountGroups.find(({ type }) => type === 'card')?.id ?? '',
     name: '신용카드',
-    icon: 'banknote',
+    icon: 'credit-card',
     order: 2,
+    settlementDay: 11,
     paymentDay: 25,
     paymentAccountId: bank.id,
   }
