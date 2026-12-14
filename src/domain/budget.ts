@@ -1,0 +1,60 @@
+import type { DateString, Transaction } from './model'
+import { countDays, type Period } from './period'
+
+/** 지출 합계. 이체 원금과 잔액 보정은 빼고 이체 수수료는 넣는다. */
+export function sumExpense(transactions: readonly Transaction[]): number {
+  return transactions.reduce((sum, { kind, amount, fee = 0, deletedAt }) => {
+    if (deletedAt) return sum
+    if (kind === 'expense') return sum + amount
+    if (kind === 'transfer') return sum + fee
+    return sum
+  }, 0)
+}
+
+interface BudgetPaceInput {
+  budget: number
+  /** 기간 시작부터 오늘까지 쓴 금액 */
+  spent: number
+  /** 기간 안에 남아 있는 예정 지출 */
+  scheduled: number
+  period: Period
+  today: DateString
+}
+
+export interface BudgetPace {
+  /** 예산 사용률(%). 다 쓰기 전에 100%로 보이지 않게 내림한다. */
+  percent: number
+  /** 남은 예산. 넘게 썼으면 음수 */
+  remaining: number
+  /** 오늘을 포함한 남은 일수 */
+  daysLeft: number
+  /** 하루 권장 지출. 쓸 돈이 없으면 0 */
+  dailyAllowance: number
+  /** 지금 속도로 쓰면 기간 끝에 예상되는 지출 */
+  projected: number
+}
+
+export function calculateBudgetPace({
+  budget,
+  spent,
+  scheduled,
+  period,
+  today,
+}: BudgetPaceInput): BudgetPace {
+  const totalDays = countDays(period.start, period.end)
+  const clampDays = (days: number) => Math.min(totalDays, Math.max(0, days))
+  const daysLeft = clampDays(countDays(today, period.end))
+  const elapsedDays = clampDays(countDays(period.start, today))
+  const remaining = budget - spent
+  const available = Math.max(0, remaining - scheduled)
+
+  return {
+    percent:
+      budget > 0 ? Math.floor((spent * 100) / budget) : spent > 0 ? 100 : 0,
+    remaining,
+    daysLeft,
+    dailyAllowance: daysLeft > 0 ? Math.floor(available / daysLeft) : 0,
+    projected:
+      elapsedDays > 0 ? Math.round((spent * totalDays) / elapsedDays) : 0,
+  }
+}

@@ -10,7 +10,7 @@ interface SettingsState {
   updateAppearance: (patch: Partial<Appearance>) => void
 }
 
-// 월 시작일 등 나머지 설정은 5단계에서 DB의 Settings와 함께 더한다.
+// 화면 설정만 둔다. 월 시작일 등은 DB의 settings를 useLiveQuery로 읽는다.
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
   appearance: loadAppearance(),
   updateAppearance: (patch) => {

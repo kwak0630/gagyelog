@@ -33,6 +33,22 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/domain/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(react|dexie|zustand|@/(?!domain/))',
+              message: 'domain은 화면과 DB를 모르는 순수 함수로 둡니다.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // shadcn/ui는 컴포넌트와 variants를 한 파일에서 함께 내보낸다.
     files: ['src/components/ui/**'],
     rules: { 'react-refresh/only-export-components': 'off' },

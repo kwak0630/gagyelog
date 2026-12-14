@@ -227,13 +227,13 @@ Transaction  { id, kind, date, time?, amount /* 원화 정수 */, accountId, toA
                installment?, source: 'manual'|'sms'|'file'|'recurring'|'favorite', sourceRefId?, recurringRuleId? }
 RecurringRule{ id, template: Partial<Transaction>, freq: 'daily'|'weekly'|'monthly'|'yearly',
                interval, dayOfMonth?: number|'last', weekday?, startDate, endDate?, lastGeneratedDate }
-FxRate       { date, base, quote, rate, source, fetchedAt }
+FxRate       { date /* 조회일 */, base, quote, rate, rateDate /* 실제 고시일 */, source, fetchedAt }
 Budget       { id, period: 'month'|'year', categoryId? /* null=전체 */, amount, startMonth, carryOver }
 Challenge    { id, type, params, startDate, endDate, status, resultSnapshot? }
 RawMessage   { id, text, receivedAt, channel, status, parsed?, transactionId? }
 Merchant, CategoryRule, Favorite, Tag, NetWorthSnapshot, Settings, Profile(avatar Blob, name)
-Settings     { monthStartDay, weekStart, cardExpenseTiming: 'use'|'payment', currency,
-               theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'m'|'l'|'xl', lock, aiParsing }
+Settings     { monthStartDay, weekStart, cardExpenseTiming: 'use'|'payment', currency, lock, aiParsing }
+Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'m'|'l'|'xl' }  // 첫 페인트 전에 필요해 localStorage에 저장. 백업에는 포함
 ```
 인덱스: Transaction `date`, `[accountId+date]`, `[categoryId+date]`, `updatedAt`. 월 단위 date 범위 쿼리가 핵심.
 
