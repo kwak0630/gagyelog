@@ -9,20 +9,20 @@
   --ink: #14151a;
   --ink-muted: #5c616d;
 
-  --expense: #d93036;
+  --expense: #cf2a30;
   --income: #2563eb;
   --transfer: #5c616d;
   --warning: #8b5a00;
-  --success: #16803c;
+  --success: #147d3a;
 
   /* 포인트 프리셋 */
   --pt-mustard: #f6d27a;
   --pt-cobalt: #3158f5;
   --pt-indigo: #5b4fe0;
   --pt-teal: #0e7676;
-  --pt-sage: #4a7a59;
+  --pt-sage: #477555;
   --pt-terracotta: #b84a22;
-  --pt-coral: #c93a50;
+  --pt-coral: #c4374d;
   --pt-charcoal: #33363b;
 
   /* 현재 포인트 색 (기본 mustard) */

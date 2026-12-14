@@ -1,3 +1,4 @@
+export { AppearanceControls } from './components/AppearanceControls'
 export {
   initAppearance,
   loadAppearance,

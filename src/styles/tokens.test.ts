@@ -29,20 +29,21 @@ describe.each([
   { mode: 'light', tokens: readTokens(':root'), pointInk: '#ffffff' },
   { mode: 'dark', tokens: readTokens('.dark'), pointInk: '#0d0e12' },
 ])('$mode 대비 4.5:1', ({ tokens, pointInk }) => {
-  it.each(['ink', 'ink-muted', 'primary-text'])(
-    '%s는 모든 바탕에서 읽힌다',
-    (name) => {
-      for (const bg of ['bg', 'surface', 'surface-muted'])
-        expect(contrast(tokens[name], tokens[bg])).toBeGreaterThanOrEqual(4.5)
-    },
-  )
-
-  it.each(['expense', 'income', 'transfer', 'warning', 'success'])(
-    '%s는 목록 카드(surface) 위에서 읽힌다',
-    (name) => {
-      expect(contrast(tokens[name], tokens.surface)).toBeGreaterThanOrEqual(4.5)
-    },
-  )
+  it.each([
+    'ink',
+    'ink-muted',
+    'primary-text',
+    'expense',
+    'income',
+    'transfer',
+    'warning',
+    'success',
+    // 머스터드는 글자로 쓸 때 primary-text를 따로 쓴다.
+    ...POINT_COLORS.filter((name) => name !== 'mustard').map((n) => `pt-${n}`),
+  ])('%s 글자는 모든 바탕에서 읽힌다', (name) => {
+    for (const bg of ['bg', 'surface', 'surface-muted'])
+      expect(contrast(tokens[name], tokens[bg])).toBeGreaterThanOrEqual(4.5)
+  })
 
   it.each(POINT_COLORS)('%s 면 위의 글자가 읽힌다', (name) => {
     const ink = name === 'mustard' ? tokens['primary-ink'] : pointInk

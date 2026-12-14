@@ -20,6 +20,19 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/utils.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          name: 'cn',
+          message: "커스텀 토큰이 등록된 '@/lib/utils'의 cn을 쓰세요.",
+        },
+      ],
+    },
+  },
+  {
     // shadcn/ui는 컴포넌트와 variants를 한 파일에서 함께 내보낸다.
     files: ['src/components/ui/**'],
     rules: { 'react-refresh/only-export-components': 'off' },

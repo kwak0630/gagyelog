@@ -1,3 +1,5 @@
+export type TransactionKind = 'income' | 'expense' | 'transfer' | 'adjust'
+
 export const THEME_MODES = ['system', 'light', 'dark'] as const
 export type ThemeMode = (typeof THEME_MODES)[number]
 

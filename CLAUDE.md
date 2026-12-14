@@ -112,11 +112,11 @@ tests/e2e/             # Playwright
 | `primary-ink` | #14151a | #0d0e12 | primary 면 위 글자 (진한 프리셋은 light에서 #fff) |
 | `primary-text` | #8b5a00 | #F2C45A | 포인트를 글자로 쓸 때(활성 탭, 링크) |
 | `focus` | #8b5a00 | #F2C45A | 포커스 링 3px |
-| `expense` | #d93036 | #ff7378 | 지출 (− 부호) |
+| `expense` | #cf2a30 | #ff7378 | 지출 (− 부호) |
 | `income` | #2563eb | #76a4ff | 수입 (+ 부호) |
 | `transfer` | #5c616d | #a3a8b4 | 이체 |
 | `warning` | #8b5a00 | #f2c45a | 예산 80% 초과 등 |
-| `success` | #16803c | #5fd38a | 예산 안쪽, 목표 달성 |
+| `success` | #147d3a | #5fd38a | 예산 안쪽, 목표 달성 |
 
 **포인트 프리셋 8색** (자유 컬러 피커 없음 — 대비 보장 불가)
 
@@ -126,9 +126,9 @@ tests/e2e/             # Playwright
 | cobalt | #3158F5 | #8AA2FF | #fff |
 | indigo | #5B4FE0 | #A49BFF | #fff |
 | teal | #0E7676 | #4FD1CF | #fff |
-| sage | #4A7A59 | #8DC29C | #fff |
+| sage | #477555 | #8DC29C | #fff |
 | terracotta | #B84A22 | #F08E68 | #fff |
-| coral | #C93A50 | #FF8E9C | #fff |
+| coral | #C4374D | #FF8E9C | #fff |
 | charcoal | #33363B | #C9CDD3 | #fff |
 
 - 머스터드 이외 프리셋은 `primary-text`·`focus`도 그 프리셋 색으로 바꾼다. 다크에서는 `primary-ink`를 #0d0e12로.
@@ -153,7 +153,7 @@ html.dark[data-pt="teal"] { --primary-ink:#0d0e12; }
 
 | 스타일 | size / line-height | weight | 용도 |
 | --- | --- | --- | --- |
-| `amount-hero` | 2.5rem / 2.875rem, -0.02em, **font-num** | 500 | 이번 달 지출, 통계 예상액, 입력 금액. 뒤의 "원"은 sans 0.55em, 600 |
+| `amount-hero` | min(2.5rem, 11.5vw) / 2.875rem, -0.02em, **font-num** | 500 | 이번 달 지출, 통계 예상액, 입력 금액. 뒤의 "원"은 sans 0.55em, 600 |
 | `amount` | 1rem / 1.5rem | 600 | 내역 금액 |
 | `title-lg` | 1.375rem / 1.875rem, -0.01em | 700 | 화면 제목 |
 | `title` | 1.125rem / 1.625rem | 600 | 섹션·카드 제목 |

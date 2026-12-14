@@ -10,7 +10,8 @@
 
 @theme {
   /* 여기에 글자 크기·그림자·간격 이름을 추가하면 lib/utils.ts의 cn 설정에도 추가한다. */
-  --text-amount-hero: 2.5rem;
+  /* 좁은 화면 + 큰글씨에서 억 단위 금액도 카드 안에 들어가게 상한을 둔다. */
+  --text-amount-hero: min(2.5rem, 11.5vw);
   --text-amount-hero--line-height: 2.875rem;
   --text-amount-hero--letter-spacing: -0.02em;
   --text-amount-hero--font-weight: 500;
