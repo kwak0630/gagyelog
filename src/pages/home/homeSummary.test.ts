@@ -1,7 +1,11 @@
 import { expect, it } from 'vitest'
-import type { Category, RecurringRule } from '@/domain/model'
+import type {
+  Category,
+  RecurringRule,
+  TransactionTemplate,
+} from '@/domain/model'
 import { getPeriodContaining } from '@/domain/period'
-import { makeAccount, makeTransaction } from '@/domain/testing'
+import { makeAccount, makeTemplate, makeTransaction } from '@/domain/testing'
 import { buildHomeSummary, type HomeData } from './homeSummary'
 
 const today = '2026-12-14'
@@ -19,11 +23,11 @@ const food: Category = {
 }
 const monthly = (
   dayOfMonth: number,
-  template: RecurringRule['template'],
+  template: Partial<TransactionTemplate>,
 ): RecurringRule => ({
   ...entity,
   id: `rule-${dayOfMonth}`,
-  template,
+  template: makeTemplate(template),
   freq: 'monthly',
   interval: 1,
   dayOfMonth,
@@ -38,6 +42,7 @@ function build(data: Partial<HomeData>) {
       transactions: [],
       rules: [],
       budgets: [],
+      latestRates: new Map([['USD', '1400']]),
       ...data,
     },
     period,
@@ -111,5 +116,10 @@ it('외화 예정 거래는 원래 금액과 예상 상태를 함께 알린다',
       }),
     ],
   }).upcoming
-  expect(row).toMatchObject({ meta: ['USD 13.49'], isEstimated: true })
+  expect(row).toMatchObject({
+    meta: ['USD 13.49', '통장'],
+    isEstimated: true,
+    // 저장된 환율이 아니라 최근 환율 1,400원으로 어림한다
+    amount: 18_886,
+  })
 })

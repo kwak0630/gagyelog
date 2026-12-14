@@ -2,10 +2,13 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AssetsPage } from '@/pages/assets/AssetsPage'
 import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
+import { FavoritesPage } from '@/pages/more/FavoritesPage'
 import { MorePage } from '@/pages/more/MorePage'
+import { RecurringPage } from '@/pages/more/RecurringPage'
 import { StatsPage } from '@/pages/stats/StatsPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
+import { Providers } from './Providers'
 
 // 개발 서버에서만 여는 확인 화면. 빌드 결과에는 들어가지 않는다.
 const devRoutes: RouteObject[] = import.meta.env.DEV
@@ -35,6 +38,7 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
 
 export const routes: RouteObject[] = [
   {
+    Component: Providers,
     ErrorBoundary: ErrorPage,
     // 개발용 화면을 바로 열 때 잠깐 보일 빈 화면
     HydrateFallback: () => null,
@@ -47,6 +51,8 @@ export const routes: RouteObject[] = [
           { path: '/stats', Component: StatsPage },
           { path: '/assets', Component: AssetsPage },
           { path: '/more', Component: MorePage },
+          { path: '/more/recurring', Component: RecurringPage },
+          { path: '/more/favorites', Component: FavoritesPage },
         ],
       },
       ...devRoutes,

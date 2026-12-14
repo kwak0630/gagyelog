@@ -1,30 +1,27 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { Button } from '@/components/ui/button'
-import {
-  evaluateExpression,
-  formatExpression,
-  hasOperator,
-  pressKey,
-  type CalculatorKey,
-} from '@/domain/calculator'
+import { pressKey, type CalculatorKey } from '@/domain/calculator'
+import { getMinorDigits } from '@/domain/fx'
 import type { Account, Category, Transaction } from '@/domain/model'
-import { formatMoney } from '@/domain/money'
+import { useFxRate } from '@/features/fx'
+import { REPEAT_OPTIONS } from '@/features/recurring'
 import { showUndoToast } from '@/lib/toast'
+import { useToday } from '@/lib/useToday'
 import { cn } from '@/lib/utils'
 import {
+  changeCurrency,
   changeKind,
+  getDraftAmount,
   nextDraft,
+  parseTagNames,
   toTransactionInput,
   type EntryDraft,
   type EntryKind,
 } from '../lib/entryDraft'
+import { removeEntry, saveEntry, type EntryTarget } from '../lib/saveEntry'
 import { getSuggestions } from '../lib/suggest'
-import {
-  createTransaction,
-  deleteTransaction,
-  updateTransaction,
-} from '../lib/transactionRepository'
+import { AmountPanel } from './AmountPanel'
 import { Keypad } from './Keypad'
 
 const KIND_OPTIONS: { value: EntryKind; label: string }[] = [
@@ -35,9 +32,10 @@ const KIND_OPTIONS: { value: EntryKind; label: string }[] = [
 
 interface EntryFormProps {
   initialDraft: EntryDraft
-  /** 수정할 거래. 없으면 새로 적는다. */
-  transaction?: Transaction
+  target: EntryTarget
   accounts: Account[]
+  /** 카드로 분류된 계좌의 id */
+  cardIds: ReadonlySet<string>
   categories: Category[]
   /** 자동 완성에 쓸 최근 거래 */
   history: Transaction[]
@@ -46,8 +44,9 @@ interface EntryFormProps {
 
 export function EntryForm({
   initialDraft,
-  transaction,
+  target,
   accounts,
+  cardIds,
   categories,
   history,
   onClose,
@@ -57,7 +56,16 @@ export function EntryForm({
   const [isSaving, setSaving] = useState(false)
 
   const isTransfer = draft.kind === 'transfer'
-  const result = evaluateExpression(draft.expression)
+  const isRule = target.type === 'rule'
+  const isCard = cardIds.has(draft.accountId)
+  // 이미 적은 값이 있으면 처음부터 펼쳐 둔다.
+  const hasDetails =
+    isRule ||
+    initialDraft.isRefund ||
+    Boolean(initialDraft.memo || initialDraft.tags)
+  const today = useToday()
+  const autoRate = useFxRate(draft.date, draft.currency)
+  const amount = getDraftAmount(draft, autoRate.data)
   const suggestions = getSuggestions(history, draft.kind, draft.content).filter(
     ({ content }) => content !== draft.content,
   )
@@ -70,7 +78,11 @@ export function EntryForm({
   function press(key: CalculatorKey) {
     setDraft((current) => ({
       ...current,
-      expression: pressKey(current.expression, key),
+      expression: pressKey(
+        current.expression,
+        key,
+        getMinorDigits(current.currency),
+      ),
     }))
     setError('')
   }
@@ -87,7 +99,7 @@ export function EntryForm({
     ) {
       return
     }
-    if (/^[\d+*/-]$/.test(event.key)) press(event.key as CalculatorKey)
+    if (/^[\d+*/.-]$/.test(event.key)) press(event.key as CalculatorKey)
     else if (event.key === 'Backspace') press('backspace')
     else return
     event.preventDefault()
@@ -106,24 +118,44 @@ export function EntryForm({
   }
 
   function save(andContinue: boolean) {
-    const parsed = toTransactionInput(draft, transaction)
+    const parsed = toTransactionInput(draft, {
+      today,
+      isCard,
+      autoRate: autoRate.data,
+      base: target.type === 'transaction' ? target.transaction : undefined,
+    })
     if (!parsed.ok) {
-      setError(parsed.message)
+      setError(
+        amount.original && !amount.rate && autoRate.isLoading
+          ? '환율을 가져오고 있어요. 잠시만 기다려 주세요.'
+          : parsed.message,
+      )
+      return
+    }
+    const last = isRule ? target.rule.lastGeneratedDate : undefined
+    if (last && draft.date <= last) {
+      setError(`이미 적은 날짜예요. ${last} 뒤로 골라 주세요.`)
       return
     }
     void run(async () => {
-      const undo = transaction
-        ? await updateTransaction(transaction.id, parsed.input)
-        : await createTransaction(parsed.input)
-      showUndoToast(transaction ? '고쳤어요.' : '저장했어요.', undo)
+      const undo = await saveEntry(target, parsed.input, {
+        tagNames: parseTagNames(draft.tags),
+        repeat: draft.repeat,
+        isFavorite: draft.isFavorite,
+        today,
+      })
+      showUndoToast(target.type === 'new' ? '저장했어요.' : '고쳤어요.', undo)
       if (andContinue) setDraft(nextDraft)
       else onClose()
     })
   }
 
-  function remove(id: string) {
+  function remove(existing: Exclude<EntryTarget, { type: 'new' }>) {
     void run(async () => {
-      showUndoToast('휴지통으로 옮겼어요.', await deleteTransaction(id))
+      showUndoToast(
+        isRule ? '반복을 그만뒀어요.' : '휴지통으로 옮겼어요.',
+        await removeEntry(existing),
+      )
       onClose()
     })
   }
@@ -140,27 +172,24 @@ export function EntryForm({
         }}
       />
 
-      <div
-        role="status"
-        aria-label="금액" // 키패드까지 내려도 금액이 보이게 위에 붙여 둔다.
-        className="sticky -top-2 z-10 min-h-16 bg-surface py-1"
-      >
-        <p className="font-num text-amount-hero break-words tabular-nums">
-          {formatExpression(draft.expression) || '0'}
-          <span className="font-sans text-[0.55em] font-semibold">원</span>
-        </p>
-        {hasOperator(draft.expression) && (
-          <p className="text-label text-ink-muted tabular-nums">
-            {result === undefined
-              ? '계산할 수 없는 식이에요'
-              : `= ${formatMoney(result)}원`}
-          </p>
-        )}
-      </div>
+      <AmountPanel
+        draft={draft}
+        amount={amount}
+        isRateLoading={autoRate.isLoading}
+        isCard={isCard}
+        recentCurrencies={[
+          ...new Set(history.flatMap(({ fx }) => (fx ? [fx.currency] : []))),
+        ]}
+        onCurrencyChange={(currency) => {
+          setDraft((current) => changeCurrency(current, currency))
+          setError('')
+        }}
+        onRateChange={(fixedRate) => update({ fixedRate })}
+      />
 
       <div className="divide-y divide-line border-y border-line">
         <div className="flex flex-wrap">
-          <Field label="날짜" className="min-w-52">
+          <Field label={isRule ? '다음 날짜' : '날짜'} className="min-w-52">
             <input
               type="date"
               className={inputClass}
@@ -168,13 +197,15 @@ export function EntryForm({
               onChange={(e) => update({ date: e.target.value })}
             />
           </Field>
-          <input
-            type="time"
-            aria-label="시각"
-            className="min-h-tap shrink-0 bg-transparent"
-            value={draft.time}
-            onChange={(e) => update({ time: e.target.value })}
-          />
+          {!isRule && (
+            <input
+              type="time"
+              aria-label="시각"
+              className="min-h-tap shrink-0 bg-transparent"
+              value={draft.time}
+              onChange={(e) => update({ time: e.target.value })}
+            />
+          )}
         </div>
 
         <div>
@@ -205,6 +236,11 @@ export function EntryForm({
                         categoryId: item.categoryId ?? '',
                         accountId: item.accountId,
                         toAccountId: item.toAccountId ?? '',
+                        // 금액을 이미 적었으면 통화는 그대로 둔다.
+                        ...(draft.expression === '' && {
+                          currency: item.fx?.currency ?? 'KRW',
+                          fixedRate: undefined,
+                        }),
                       })
                     }
                   >
@@ -274,45 +310,87 @@ export function EntryForm({
             </Field>
           </>
         )}
-
-        <Field label="메모">
-          <input
-            type="text"
-            className={inputClass}
-            autoComplete="off"
-            enterKeyHint="done"
-            value={draft.memo}
-            onChange={(e) => update({ memo: e.target.value })}
-          />
-        </Field>
-
-        {draft.kind === 'expense' && (
-          <label className="flex min-h-tap items-center gap-3 text-label">
-            <input
-              type="checkbox"
-              className="size-5 accent-primary-text"
-              checked={draft.isRefund}
-              onChange={(e) => update({ isRefund: e.target.checked })}
-            />
-            환불받은 돈이에요
-          </label>
-        )}
       </div>
 
-      <Keypad onPress={press} />
+      {/* 가끔 쓰는 칸은 접어서 키패드가 한 화면에 들어오게 한다. */}
+      <details open={hasDetails} className="border-b border-line">
+        <summary className="min-h-tap cursor-pointer content-center text-label text-ink-muted">
+          더 적기 (메모, 태그{target.type !== 'transaction' && ', 반복'})
+        </summary>
+        <div className="divide-y divide-line">
+          <Field label="메모">
+            <input
+              type="text"
+              className={inputClass}
+              autoComplete="off"
+              enterKeyHint="done"
+              value={draft.memo}
+              onChange={(e) => update({ memo: e.target.value })}
+            />
+          </Field>
+
+          <Field label="태그">
+            <input
+              type="text"
+              className={inputClass}
+              autoComplete="off"
+              enterKeyHint="done"
+              placeholder="띄어쓰기로 나눠요"
+              value={draft.tags}
+              onChange={(e) => update({ tags: e.target.value })}
+            />
+          </Field>
+
+          {target.type !== 'transaction' && (
+            <Field label="반복">
+              <select
+                className={inputClass}
+                value={draft.repeat}
+                onChange={(e) =>
+                  update({ repeat: e.target.value as EntryDraft['repeat'] })
+                }
+              >
+                {!isRule && <option value="none">반복 안 함</option>}
+                {REPEAT_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+
+          {draft.kind === 'expense' && (
+            <CheckField
+              label="환불받은 돈이에요"
+              checked={draft.isRefund}
+              onChange={(isRefund) => update({ isRefund })}
+            />
+          )}
+          {!isRule && (
+            <CheckField
+              label="빠른 입력에 추가할게요"
+              checked={draft.isFavorite}
+              onChange={(isFavorite) => update({ isFavorite })}
+            />
+          )}
+        </div>
+      </details>
+
+      <Keypad hasDecimal={getMinorDigits(draft.currency) > 0} onPress={press} />
 
       <div className="sticky -bottom-4 space-y-2 bg-surface pb-4">
         <p role="alert" className="text-label text-expense empty:hidden">
           {error}
         </p>
         <div className="grid grid-cols-3 gap-2">
-          {transaction ? (
+          {target.type !== 'new' ? (
             <Button
               variant="danger"
               disabled={isSaving}
-              onClick={() => remove(transaction.id)}
+              onClick={() => remove(target)}
             >
-              삭제
+              {isRule ? '그만두기' : '삭제'}
             </Button>
           ) : (
             <Button
@@ -349,6 +427,26 @@ function Field({ label, className, children }: FieldProps) {
     <label className={cn('flex min-w-0 flex-1 items-center gap-3', className)}>
       <span className="w-20 shrink-0 text-label text-ink-muted">{label}</span>
       {children}
+    </label>
+  )
+}
+
+interface CheckFieldProps {
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
+function CheckField({ label, checked, onChange }: CheckFieldProps) {
+  return (
+    <label className="flex min-h-tap items-center gap-3 text-label">
+      <input
+        type="checkbox"
+        className="size-5 accent-primary-text"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      {label}
     </label>
   )
 }

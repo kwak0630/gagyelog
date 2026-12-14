@@ -29,20 +29,33 @@ const SPECIAL_KEYS: Partial<
   '+': { text: '+', label: '더하기' },
 }
 
-export function Keypad({ onPress }: { onPress: (key: CalculatorKey) => void }) {
+interface KeypadProps {
+  /** 소수점이 있는 통화면 00 대신 소수점을 보여준다. */
+  hasDecimal: boolean
+  onPress: (key: CalculatorKey) => void
+}
+
+export function Keypad({ hasDecimal, onPress }: KeypadProps) {
   return (
     <div
       role="group"
       aria-label="금액 키패드"
       className="grid grid-cols-4 gap-1.5"
     >
-      {KEYS.map((key) => {
+      {KEYS.map((item) => {
+        const key = item === '00' && hasDecimal ? '.' : item
         const special = SPECIAL_KEYS[key]
         return (
           <button
             key={key}
             type="button"
-            aria-label={key === 'backspace' ? '지우기' : special?.label}
+            aria-label={
+              key === 'backspace'
+                ? '지우기'
+                : key === '.'
+                  ? '소수점'
+                  : special?.label
+            }
             onClick={() => onPress(key)}
             className={cn(
               'grid min-h-tap-lg touch-manipulation place-items-center rounded-md text-title font-medium tabular-nums active:bg-surface-muted',

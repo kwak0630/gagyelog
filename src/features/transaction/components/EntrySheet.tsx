@@ -3,17 +3,28 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BottomSheet } from '@/components/common/BottomSheet'
 import { db } from '@/db/db'
 import { toDateString } from '@/domain/date'
-import { useUiStore } from '@/stores/uiStore'
-import { createDraft, draftFromTransaction } from '../lib/entryDraft'
+import type { Account, Transaction } from '@/domain/model'
+import { getNextDate, toRepeatChoice } from '@/features/recurring'
+import { useUiStore, type EntrySheetTarget } from '@/stores/uiStore'
+import {
+  createDraft,
+  draftFromTemplate,
+  draftFromTransaction,
+  type EntryDraft,
+} from '../lib/entryDraft'
+import type { EntryTarget } from '../lib/saveEntry'
 import { EntryForm } from './EntryForm'
 
 const HISTORY_SIZE = 500
+const TITLES: Record<EntrySheetTarget['type'], string> = {
+  new: '직접 입력',
+  transaction: '내역 수정',
+  rule: '반복 거래 수정',
+}
 
 /** 앱 셸에 하나만 두고 uiStore로 연다. */
 export function EntrySheet() {
-  const { isOpen, transactionId, session } = useUiStore(
-    (state) => state.entrySheet,
-  )
+  const { isOpen, target, session } = useUiStore((state) => state.entrySheet)
   const close = useUiStore((state) => state.closeEntrySheet)
 
   return (
@@ -22,65 +33,110 @@ export function EntrySheet() {
       onOpenChange={(open) => {
         if (!open) close()
       }}
-      title={transactionId ? '내역 수정' : '직접 입력'}
+      title={TITLES[target.type]}
     >
-      <EntryLoader
-        key={session}
-        transactionId={transactionId}
-        onClose={close}
-      />
+      <EntryLoader key={session} target={target} onClose={close} />
     </BottomSheet>
   )
 }
 
 interface EntryLoaderProps {
-  transactionId?: string
+  target: EntrySheetTarget
   onClose: () => void
 }
 
-function EntryLoader({ transactionId, onClose }: EntryLoaderProps) {
-  const data = useLiveQuery(async () => {
-    const [accounts, categories, history, transaction] = await Promise.all([
-      db.accounts.toArray(),
-      db.categories.toArray(),
-      db.transactions.orderBy('date').reverse().limit(HISTORY_SIZE).toArray(),
-      transactionId ? db.transactions.get(transactionId) : undefined,
-    ])
-    const byOrder = (a: { order: number }, b: { order: number }) =>
-      a.order - b.order
-    return {
-      accounts: accounts.sort(byOrder),
-      categories: categories.sort(byOrder),
-      history,
-      transaction,
-    }
-  }, [transactionId])
-
+function EntryLoader({ target, onClose }: EntryLoaderProps) {
+  const data = useLiveQuery(() => loadEntry(target), [target])
   if (!data) return null
-  if (transactionId && !data.transaction) {
+  if (!data.entry) {
     return <p className="pb-4 text-ink-muted">이미 없는 내역이에요.</p>
   }
-
+  const { entry, ...options } = data
   return (
     <EntryForm
-      {...data}
-      initialDraft={
-        data.transaction
-          ? draftFromTransaction(data.transaction)
-          : createNewDraft(data)
-      }
+      {...options}
+      target={entry.target}
+      initialDraft={entry.draft}
       onClose={onClose}
     />
   )
 }
 
-function createNewDraft({
-  accounts,
-  history,
-}: Pick<Parameters<typeof EntryForm>[0], 'accounts' | 'history'>) {
+async function loadEntry(sheetTarget: EntrySheetTarget) {
+  const [accounts, accountGroups, categories, history] = await Promise.all([
+    db.accounts.toArray(),
+    db.accountGroups.toArray(),
+    db.categories.toArray(),
+    db.transactions.orderBy('date').reverse().limit(HISTORY_SIZE).toArray(),
+  ])
+  const byOrder = (a: { order: number }, b: { order: number }) =>
+    a.order - b.order
+  accounts.sort(byOrder)
+  const cardGroupIds = accountGroups
+    .filter(({ type }) => type === 'card')
+    .map(({ id }) => id)
+
+  return {
+    accounts,
+    cardIds: new Set(
+      accounts
+        .filter(({ groupId }) => cardGroupIds.includes(groupId))
+        .map(({ id }) => id),
+    ),
+    categories: categories.sort(byOrder),
+    history,
+    entry: await loadDraft(sheetTarget, accounts, history),
+  }
+}
+
+async function loadDraft(
+  sheetTarget: EntrySheetTarget,
+  accounts: Account[],
+  history: Transaction[],
+): Promise<{ target: EntryTarget; draft: EntryDraft } | undefined> {
+  switch (sheetTarget.type) {
+    case 'new':
+      return {
+        target: { type: 'new' },
+        draft: createNewDraft(accounts, history),
+      }
+    case 'transaction': {
+      const transaction = await db.transactions.get(sheetTarget.id)
+      if (!transaction) return undefined
+      const tagNames = await getTagNames(transaction.tagIds)
+      return {
+        target: { type: 'transaction', transaction },
+        draft: draftFromTransaction(transaction, tagNames),
+      }
+    }
+    case 'rule': {
+      const rule = await db.recurringRules.get(sheetTarget.id)
+      if (!rule) return undefined
+      const tagNames = await getTagNames(rule.template.tagIds)
+      return {
+        target: { type: 'rule', rule },
+        draft: {
+          ...draftFromTemplate(
+            rule.template,
+            getNextDate(rule) ?? '',
+            tagNames,
+          ),
+          repeat: toRepeatChoice(rule),
+        },
+      }
+    }
+  }
+}
+
+async function getTagNames(ids: string[]): Promise<string[]> {
+  const tags = await db.tags.bulkGet(ids)
+  return tags.flatMap((tag) => (tag && !tag.deletedAt ? [tag.name] : []))
+}
+
+function createNewDraft(accounts: Account[], history: Transaction[]) {
   const usable = accounts.filter((a) => !a.isHidden && !a.deletedAt)
   // 가장 최근에 적은 거래의 계좌를 기본값으로 쓴다.
-  const latest = history.reduce<(typeof history)[number] | undefined>(
+  const latest = history.reduce<Transaction | undefined>(
     (a, b) => (a && a.createdAt >= b.createdAt ? a : b),
     undefined,
   )

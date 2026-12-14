@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/app/router'
 import { db } from '@/db/db'
 import { createEntity } from '@/db/entity'
@@ -9,7 +9,7 @@ import { resetDatabase } from '@/db/sampleData'
 import { createSeedData } from '@/db/seed'
 import { toDateString } from '@/domain/date'
 import type { Transaction } from '@/domain/model'
-import { makeTransaction } from '@/domain/testing'
+import { makeTemplate, makeTransaction } from '@/domain/testing'
 import { toastManager } from '@/lib/toast'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -142,4 +142,129 @@ it('삭제하면 휴지통으로 옮기고 되돌릴 수 있다', async () => {
   await userEvent.click(screen.getByRole('button', { name: '되돌리기' }))
   await screen.findByRole('button', { name: /커피/ })
   expect((await db.transactions.get(id))?.deletedAt).toBeUndefined()
+})
+
+describe('외화', () => {
+  const replyRate = (rate: number) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ date: '2026-12-11', rates: { KRW: rate } }),
+      ),
+    )
+
+  async function enterUsd(sheet: Awaited<ReturnType<typeof openSheet>>) {
+    await userEvent.selectOptions(
+      sheet.getByRole('combobox', { name: '통화' }),
+      'USD',
+    )
+    for (const name of ['2', '0', '소수점', '5'])
+      await userEvent.click(sheet.getByRole('button', { name }))
+  }
+
+  it('거래일 환율로 원화를 보여주고 저장한다', async () => {
+    replyRate(1392)
+    renderApp()
+    const sheet = await openSheet()
+    await enterUsd(sheet)
+    expect(await sheet.findByText('≈ 28,536원')).toBeInTheDocument()
+    expect(sheet.getByText(/1 USD = 1,392원 · 12\/11 기준/)).toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+    await screen.findByRole('button', { name: /USD 20.50.*−28,536원/ })
+  })
+
+  it('원화 금액을 고치면 환율을 역산해 그 금액 그대로 저장한다', async () => {
+    replyRate(1392)
+    renderApp()
+    const sheet = await openSheet()
+    await enterUsd(sheet)
+    await sheet.findByText('≈ 28,536원')
+    await userEvent.click(sheet.getByRole('button', { name: '환율 수정' }))
+    const won = sheet.getByRole('textbox', { name: '원화 금액' })
+    await userEvent.clear(won)
+    await userEvent.type(won, '29000')
+    await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+    await screen.findByRole('button', { name: /−29,000원/ })
+    expect(await db.transactions.toArray()).toMatchObject([
+      { amount: 29_000, fx: { originalAmount: 2050, rateSource: 'manual' } },
+    ])
+  })
+
+  it('오프라인이고 저장된 환율도 없으면 직접 입력하게 한다', async () => {
+    renderApp()
+    const sheet = await openSheet()
+    await enterUsd(sheet)
+    await sheet.findByText(/환율을 가져오지 못했어요/)
+    await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+    expect(sheet.getByRole('alert')).toHaveTextContent(/환율이 없어요/)
+    await userEvent.click(sheet.getByRole('button', { name: '환율 수정' }))
+    await userEvent.type(sheet.getByRole('textbox', { name: '환율' }), '1400.5')
+    expect(sheet.getByText('≈ 28,710원')).toBeInTheDocument()
+  })
+})
+
+it('반복으로 저장하면 오늘 거래와 규칙이 생기고, 되돌리면 모두 사라진다', async () => {
+  renderApp()
+  const sheet = await openSheet()
+  await userEvent.click(sheet.getByRole('button', { name: '9' }))
+  await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '구독')
+  await userEvent.type(sheet.getByRole('textbox', { name: '태그' }), '#집 공용')
+  await userEvent.selectOptions(
+    sheet.getByRole('combobox', { name: '반복' }),
+    '매주',
+  )
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  // 다음 주 결제가 예정 목록에 보인다
+  await screen.findByRole('region', { name: '다가오는 결제' })
+  const [rule] = await db.recurringRules.toArray()
+  const [transaction] = await db.transactions.toArray()
+  expect(transaction.recurringRuleId).toBe(rule.id)
+  expect(transaction.tagIds).toHaveLength(2)
+  expect(await db.tags.count()).toBe(2)
+
+  await userEvent.click(screen.getByRole('button', { name: '되돌리기' }))
+  await screen.findByText(/아직 적은 내역이 없어요/)
+  expect(await db.recurringRules.count()).toBe(0)
+  expect(await db.transactions.count()).toBe(0)
+})
+
+it('빠른 입력에 추가하면 홈에서 한 번에 적을 수 있다', async () => {
+  renderApp()
+  const sheet = await openSheet()
+  await userEvent.click(sheet.getByRole('button', { name: '9' }))
+  await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '껌')
+  await userEvent.click(
+    sheet.getByRole('checkbox', { name: '빠른 입력에 추가할게요' }),
+  )
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  const chips = await screen.findByRole('list', { name: '빠른 입력' })
+  await userEvent.click(within(chips).getByRole('button', { name: /껌 9원/ }))
+  await waitFor(async () => expect(await db.transactions.count()).toBe(2))
+})
+
+it('예정된 반복을 눌러 그만둘 수 있다', async () => {
+  const entity = createEntity()
+  await db.recurringRules.add({
+    ...entity,
+    template: makeTemplate({
+      content: '신문',
+      amount: 100,
+      accountId: cash.id,
+    }),
+    freq: 'daily',
+    interval: 1,
+    startDate: today,
+    lastGeneratedDate: today,
+  })
+  renderApp()
+  const rows = await screen.findAllByRole('button', { name: /신문/ })
+  await userEvent.click(rows[0])
+  const sheet = within(
+    await screen.findByRole('dialog', { name: '반복 거래 수정' }),
+  )
+  await userEvent.click(await sheet.findByRole('button', { name: '그만두기' }))
+  await waitFor(() =>
+    expect(screen.queryByText('다가오는 결제')).not.toBeInTheDocument(),
+  )
+  expect((await db.recurringRules.get(entity.id))?.deletedAt).toBeGreaterThan(0)
 })

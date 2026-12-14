@@ -1,26 +1,31 @@
 import { create } from 'zustand'
 
+/** 무엇을 적거나 고칠지 */
+export type EntrySheetTarget =
+  | { type: 'new' }
+  | { type: 'transaction'; id: string }
+  | { type: 'rule'; id: string }
+
 interface EntrySheetState {
   isOpen: boolean
-  /** 있으면 수정, 없으면 새로 적기 */
-  transactionId?: string
+  target: EntrySheetTarget
   /** 열 때마다 바뀌어 입력값을 새로 시작하게 한다. */
   session: number
 }
 
 interface UiState {
   entrySheet: EntrySheetState
-  openEntrySheet: (transactionId?: string) => void
+  openEntrySheet: (target?: EntrySheetTarget) => void
   closeEntrySheet: () => void
 }
 
 export const useUiStore = create<UiState>()((set) => ({
-  entrySheet: { isOpen: false, session: 0 },
-  openEntrySheet: (transactionId) =>
+  entrySheet: { isOpen: false, target: { type: 'new' }, session: 0 },
+  openEntrySheet: (target = { type: 'new' }) =>
     set(({ entrySheet }) => ({
       entrySheet: {
         isOpen: true,
-        transactionId,
+        target,
         session: entrySheet.session + 1,
       },
     })),

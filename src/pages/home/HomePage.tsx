@@ -3,6 +3,7 @@ import { SummaryCard } from '@/components/common/SummaryCard'
 import { ListCard, TransactionRow } from '@/components/common/TransactionRow'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
 import type { Period } from '@/domain/period'
+import { QuickFavorites } from '@/features/transaction'
 import { getIcon } from '@/lib/icons'
 import { useUiStore } from '@/stores/uiStore'
 import type { HomeRow, HomeSummary } from './homeSummary'
@@ -18,8 +19,8 @@ export function HomePage() {
 
   const { profileName, period, monthStartDay, summary } = home
   const { upcoming, today } = summary
-  const getOnClick = ({ transactionId }: HomeRow) =>
-    transactionId ? () => openEntrySheet(transactionId) : undefined
+  const getOnClick = ({ target }: HomeRow) =>
+    target ? () => openEntrySheet(target) : undefined
 
   return (
     <div className="space-y-4">
@@ -35,6 +36,7 @@ export function HomePage() {
       </header>
 
       <BudgetSummary summary={summary} />
+      <QuickFavorites />
 
       {upcoming.length > 0 && (
         <ListCard title="다가오는 결제" aside={`${upcoming.length}건`}>

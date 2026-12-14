@@ -77,6 +77,8 @@ export interface ForeignAmount {
   status: 'estimated' | 'confirmed'
   /** 해외 결제 수수료(원). Transaction.amount에 이미 포함된 금액이다. */
   feeAmount?: number
+  /** 거래일 환율을 가져오지 못해 다른 날 환율을 쓴 상태 */
+  needsCheck?: boolean
 }
 
 export interface Transaction extends Entity {
@@ -104,8 +106,29 @@ export interface Transaction extends Entity {
   recurringRuleId?: string
 }
 
+/** 날짜만 정하면 거래가 되는 값. 반복 거래와 즐겨찾기가 쓴다. */
+export type TransactionTemplate = Omit<
+  Transaction,
+  | keyof Entity
+  | 'date'
+  | 'time'
+  | 'source'
+  | 'sourceRefId'
+  | 'recurringRuleId'
+  | 'refundOf'
+>
+
+export interface Favorite extends Entity {
+  template: TransactionTemplate
+  order: number
+}
+
+export interface Tag extends Entity {
+  name: string
+}
+
 export interface RecurringRule extends Entity {
-  template: Partial<Omit<Transaction, keyof Entity>>
+  template: TransactionTemplate
   freq: 'daily' | 'weekly' | 'monthly' | 'yearly'
   interval: number
   /** 그 달에 없는 날이면 말일로 당긴다. 생략하면 startDate의 날 */

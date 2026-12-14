@@ -207,8 +207,8 @@ html.dark[data-pt="teal"] { --primary-ink:#0d0e12; }
 ### 외화 (MVP)
 - 금액 옆 통화 칩(기본 ₩, USD·JPY·EUR 노출, 최근 통화 위로). 결제수단에 기본 통화 지정 가능.
 - 외화 입력 즉시 **거래일 환율**로 원화 미리보기, 저장 시 원화 확정. 환율 탭해서 수정, 원화 직접 입력 시 환율 역산.
-- API: **Frankfurter**(키 없음, 날짜별 조회). 클라이언트 직접 호출 + `FxRate` 테이블에 날짜별 캐시. 엔드포인트 형식과 CORS는 구현 전에 공식 문서(frankfurter.dev)에서 확인.
-- 주말·공휴일·미발표: 직전 영업일 환율 + "12/12(금) 기준" 표시. 오프라인: 마지막 캐시로 저장 + "환율 재확인 필요".
+- API: **Frankfurter**(키 없음, 날짜별 조회). 클라이언트 직접 호출 + `FxRate` 테이블에 날짜별 캐시. v1 API(`/v1/{날짜}?base=USD&symbols=KRW`)를 쓴다. 휴일이면 직전 영업일의 값과 날짜를 돌려주고 CORS가 열려 있다(2026-12-14 확인). v2는 하루에도 값이 바뀌고 주말 날짜로 답해 쓰지 않는다.
+- 주말·공휴일·미발표: 직전 영업일 환율 + "12/12(금) 기준" 표시. 오프라인: 마지막 캐시로 저장 + "환율 확인 필요"(`fx.needsCheck`).
 - **외화 반복 거래**(예: USD 구독): 외화 금액만 고정, 원화는 **매달 결제일 환율로 재계산**. 아직 오지 않은 달은 오늘 환율로 "예상" 표시, 결제일에 확정.
 - 카드 결제는 `fx.status = 'estimated'`로 저장 → 실청구액 입력 시 `confirmed`(v1.1).
 - 정밀도: 외화 원금은 통화별 최소 단위 정수(USD 센트, JPY 엔), 환율은 **십진 문자열**, 원화 환산은 원 단위 반올림 1회.
@@ -222,16 +222,18 @@ Account      { id, groupId, name, icon, color, currency, initialBalance, initial
 Category     { id, kind: 'income'|'expense', parentId?, name, icon, color, order, isFixedCost? }
 Transaction  { id, kind, date, time?, amount /* 원화 정수 */, accountId, toAccountId?, fee?,
                fx?: { currency, originalAmount, rate /* string */, rateDate,
-                      rateSource: 'api'|'manual'|'statement'|'exchange', status: 'estimated'|'confirmed', feeAmount? },
+                      rateSource: 'api'|'manual'|'statement'|'exchange', status: 'estimated'|'confirmed', feeAmount?, needsCheck? },
                categoryId?, merchantId?, content, memo, tagIds[], photoIds[], refundOf?,
                installment?, source: 'manual'|'sms'|'file'|'recurring'|'favorite', sourceRefId?, recurringRuleId? }
-RecurringRule{ id, template: Partial<Transaction>, freq: 'daily'|'weekly'|'monthly'|'yearly',
+RecurringRule{ id, template /* 날짜를 뺀 거래 값 */, freq: 'daily'|'weekly'|'monthly'|'yearly',
                interval, dayOfMonth?: number|'last', weekday?, startDate, endDate?, lastGeneratedDate }
 FxRate       { date /* 조회일 */, base, quote, rate, rateDate /* 실제 고시일 */, source, fetchedAt }
 Budget       { id, period: 'month'|'year', categoryId? /* null=전체 */, amount, startMonth, carryOver }
 Challenge    { id, type, params, startDate, endDate, status, resultSnapshot? }
 RawMessage   { id, text, receivedAt, channel, status, parsed?, transactionId? }
-Merchant, CategoryRule, Favorite, Tag, NetWorthSnapshot, Settings, Profile(avatar Blob, name)
+Favorite     { id, template /* 반복과 같은 모양 */, order }
+Tag          { id, name }
+Merchant, CategoryRule, NetWorthSnapshot, Settings, Profile(avatar Blob, name)
 Settings     { monthStartDay, weekStart, cardExpenseTiming: 'use'|'payment', currency, lock, aiParsing }
 Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'m'|'l'|'xl' }  // 첫 페인트 전에 필요해 localStorage에 저장. 백업에는 포함
 ```

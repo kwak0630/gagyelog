@@ -14,25 +14,39 @@ export function useHome() {
     const period = getPeriodContaining(today, monthStartDay)
     const until = [period.end, getUpcomingEnd(today)].sort()[1]
 
-    const [profile, accounts, categories, transactions, rules, budgets] =
-      await Promise.all([
-        db.profiles.get(PROFILE_ID),
-        db.accounts.toArray(),
-        db.categories.toArray(),
-        db.transactions
-          .where('date')
-          .between(period.start, until, true, true)
-          .toArray(),
-        db.recurringRules.toArray(),
-        db.budgets.toArray(),
-      ])
+    const [
+      profile,
+      accounts,
+      categories,
+      transactions,
+      rules,
+      budgets,
+      fxRates,
+    ] = await Promise.all([
+      db.profiles.get(PROFILE_ID),
+      db.accounts.toArray(),
+      db.categories.toArray(),
+      db.transactions
+        .where('date')
+        .between(period.start, until, true, true)
+        .toArray(),
+      db.recurringRules.toArray(),
+      db.budgets.toArray(),
+      db.fxRates.toArray(),
+    ])
+
+    const latestRates = new Map(
+      fxRates
+        .sort((a, b) => a.rateDate.localeCompare(b.rateDate))
+        .map(({ base, rate }) => [base, rate]),
+    )
 
     return {
       profileName: profile?.name,
       period,
       monthStartDay,
       summary: buildHomeSummary(
-        { accounts, categories, transactions, rules, budgets },
+        { accounts, categories, transactions, rules, budgets, latestRates },
         period,
         today,
       ),

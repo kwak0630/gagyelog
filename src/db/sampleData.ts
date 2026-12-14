@@ -4,8 +4,10 @@ import type {
   Account,
   Budget,
   DateString,
+  Favorite,
   RecurringRule,
   Transaction,
+  TransactionTemplate,
 } from '@/domain/model'
 import { db } from './db'
 import { createEntity } from './entity'
@@ -91,15 +93,35 @@ export function createSampleData(today: DateString) {
 
   const rule = (
     dayOfMonth: number,
-    template: RecurringRule['template'],
+    template: Omit<TransactionTemplate, 'memo' | 'tagIds' | 'photoIds'>,
   ): RecurringRule => ({
     ...createEntity(),
-    template,
+    template: { memo: '', tagIds: [], photoIds: [], ...template },
     freq: 'monthly',
     interval: 1,
     dayOfMonth,
     startDate: toDateString(subMonths(toDate(today), 4)),
     lastGeneratedDate: today,
+  })
+
+  const favorite = (
+    order: number,
+    content: string,
+    amount: number,
+    category: string,
+  ): Favorite => ({
+    ...createEntity(),
+    order,
+    template: {
+      kind: 'expense',
+      content,
+      amount,
+      accountId: card.id,
+      categoryId: categoryId(category),
+      memo: '',
+      tagIds: [],
+      photoIds: [],
+    },
   })
 
   const budget: Budget = {
@@ -145,6 +167,11 @@ export function createSampleData(today: DateString) {
       }),
     ],
     budgets: [budget],
+    favorites: [
+      favorite(0, '지하철', 1_550, '교통'),
+      favorite(1, '아메리카노', 4_500, '식비'),
+      favorite(2, '점심', 9_000, '식비'),
+    ],
   }
 }
 
@@ -153,7 +180,14 @@ export async function replaceWithSampleData(today: DateString) {
   const sample = createSampleData(today)
   await db.transaction(
     'rw',
-    [db.accounts, db.transactions, db.recurringRules, db.budgets, db.profiles],
+    [
+      db.accounts,
+      db.transactions,
+      db.recurringRules,
+      db.budgets,
+      db.favorites,
+      db.profiles,
+    ],
     async () => {
       for (const [name, rows] of Object.entries(sample)) {
         await db.table(name).clear()

@@ -29,6 +29,26 @@ function parseRate(rate: string) {
   return { value, digits: match[2]?.length ?? 0 }
 }
 
+/** 입력 중인 환율을 계산할 수 있는 모양으로 다듬는다. '1,392.' → '1392' */
+export function normalizeRate(text: string): string | undefined {
+  const rate = text.replaceAll(',', '').replace(/\.$/, '')
+  return /^\d+(\.\d+)?$/.test(rate) && /[1-9]/.test(rate) ? rate : undefined
+}
+
+/** 최소 단위 정수를 십진 문자열로. (1349, 'USD') → '13.49' */
+export function toDecimalString(
+  minorAmount: number,
+  currency: CurrencyCode,
+): string {
+  const digits = getMinorDigits(currency)
+  const text = Math.abs(minorAmount)
+    .toString()
+    .padStart(digits + 1, '0')
+  const sign = minorAmount < 0 ? '-' : ''
+  if (digits === 0) return sign + text
+  return `${sign}${text.slice(0, -digits)}.${text.slice(-digits)}`
+}
+
 /**
  * 외화를 원화로 바꾼다. 부동소수 오차가 없도록 정수로 곱하고 반올림은 마지막에 한 번만 한다.
  * @param originalAmount 통화별 최소 단위 정수

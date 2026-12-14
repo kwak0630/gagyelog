@@ -2,11 +2,15 @@ import { Outlet, ScrollRestoration } from 'react-router'
 import { Fab } from '@/components/common/Fab'
 import { TabBar } from '@/components/common/TabBar'
 import { Toaster } from '@/components/common/Toaster'
+import { useRecurringSync } from '@/features/recurring'
 import { EntrySheet } from '@/features/transaction'
+import { useToday } from '@/lib/useToday'
 import { useUiStore } from '@/stores/uiStore'
 
 export function AppLayout() {
   const openEntrySheet = useUiStore((state) => state.openEntrySheet)
+
+  useRecurringSync(useToday())
 
   return (
     <>

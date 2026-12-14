@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import type { RecurringRule } from './model'
+import { makeTemplate } from './testing'
 import { getPendingDates, getScheduledTransactions } from './recurring'
 
 const base = { interval: 1, startDate: '2027-01-31' }
@@ -78,7 +79,7 @@ it('여러 규칙의 예정 거래를 날짜순으로 모으고 지운 규칙은
       updatedAt: 0,
       deviceId: 'test',
       deletedAt,
-      template: {},
+      template: makeTemplate(),
       freq: 'monthly',
       interval: 1,
       dayOfMonth,
