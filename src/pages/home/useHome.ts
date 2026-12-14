@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
-import { PROFILE_ID, SETTINGS_ID } from '@/db/seed'
+import { SETTINGS_ID } from '@/db/seed'
 import { getPeriodContaining } from '@/domain/period'
 import { loadEntryRowSources } from '@/features/transaction'
 import { useToday } from '@/lib/useToday'
@@ -15,8 +15,7 @@ export function useHome() {
     const period = getPeriodContaining(today, monthStartDay)
     const until = [period.end, getUpcomingEnd(today)].sort()[1]
 
-    const [profile, sources, transactions, rules, budgets] = await Promise.all([
-      db.profiles.get(PROFILE_ID),
+    const [sources, transactions, rules, budgets] = await Promise.all([
       loadEntryRowSources(),
       db.transactions
         .where('date')
@@ -27,7 +26,6 @@ export function useHome() {
     ])
 
     return {
-      profileName: profile?.name,
       period,
       monthStartDay,
       summary: buildHomeSummary(

@@ -6,7 +6,7 @@ import type { Entity } from '@/domain/model'
 
 export const TRASH_DAYS = 30
 
-// 지운 계좌는 남아 있는 내역이 이름을 보여줄 때 쓰므로 완전히 지우지 않는다.
+// 지운 계좌와 분류는 남아 있는 내역이 이름을 보여줄 때 쓰므로 완전히 지우지 않는다.
 const purgeableTables = [
   db.transactions,
   db.recurringRules,
@@ -30,7 +30,8 @@ async function purge(shouldDelete: (entity: Entity) => boolean) {
   })
 }
 
-export type TrashType = 'transaction' | 'rule' | 'favorite' | 'account'
+export type TrashType =
+  'transaction' | 'rule' | 'favorite' | 'account' | 'category'
 
 export function restoreFromTrash(type: TrashType, id: string): Promise<Undo> {
   const patch = { deletedAt: undefined }
@@ -41,6 +42,8 @@ export function restoreFromTrash(type: TrashType, id: string): Promise<Undo> {
       return updateWithUndo(db.favorites, id, patch)
     case 'account':
       return updateWithUndo(db.accounts, id, patch)
+    case 'category':
+      return updateWithUndo(db.categories, id, patch)
     case 'rule':
       return restoreRule(id)
   }

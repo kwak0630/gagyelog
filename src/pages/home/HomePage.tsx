@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Avatar } from '@/components/common/Avatar'
 import { SummaryCard } from '@/components/common/SummaryCard'
 import { ListCard } from '@/components/common/TransactionRow'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
 import { formatPeriod } from '@/domain/period'
 import { BackupReminder } from '@/features/backup'
 import { BudgetSheet } from '@/features/budget'
+import { ProfileAvatar } from '@/features/settings'
 import { EntryRowItem, QuickFavorites } from '@/features/transaction'
 import type { HomeSummary } from './homeSummary'
 import { useHome } from './useHome'
@@ -18,14 +18,14 @@ export function HomePage() {
   // IndexedDB는 금방 읽히므로 로딩 표시가 번쩍이지 않게 비워 둔다.
   if (!home) return <title>홈 · 가계log</title>
 
-  const { profileName, period, monthStartDay, summary } = home
+  const { period, monthStartDay, summary } = home
   const { upcoming, today } = summary
 
   return (
     <div className="space-y-4">
       <title>홈 · 가계log</title>
       <header className="flex min-h-tap items-center gap-3 pt-2">
-        <Avatar name={profileName} />
+        <ProfileAvatar />
         <div>
           <h1 className="text-title-lg">{Number(period.month.slice(5))}월</h1>
           <p className="text-caption text-ink-muted">

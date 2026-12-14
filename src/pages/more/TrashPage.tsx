@@ -26,7 +26,7 @@ export function TrashPage() {
   const [limit, setLimit] = useState(100)
   const [isConfirming, setConfirming] = useState(false)
   const items = useLiveQuery(loadTrash)
-  const hasPurgeable = items?.some(({ type }) => type !== 'account')
+  const hasPurgeable = items?.some(({ type }) => !isKept(type))
 
   const restore = ({ type, id }: TrashItem) =>
     restoreFromTrash(type, id).then(
@@ -94,16 +94,19 @@ export function TrashPage() {
         }
       >
         <p>
-          지운 내역과 반복 거래가 완전히 사라지고, 되돌릴 수 없어요. 지운 계좌는
-          남아 있는 내역에 이름을 보여주기 위해 그대로 둬요.
+          지운 내역과 반복 거래가 완전히 사라지고, 되돌릴 수 없어요. 지운 계좌와
+          분류는 남아 있는 내역에 이름을 보여주기 위해 그대로 둬요.
         </p>
       </ConfirmSheet>
     </div>
   )
 }
 
+/** 남아 있는 내역이 이름을 보여줄 때 쓰는 것은 지우지 않는다. */
+const isKept = (type: TrashType) => type === 'account' || type === 'category'
+
 function getRemaining({ type, deletedAt }: TrashItem): string {
-  if (type === 'account') return '계속 보관해요'
+  if (isKept(type)) return '계속 보관해요'
   const days = differenceInCalendarDays(
     addDays(deletedAt, TRASH_DAYS),
     new Date(),
@@ -150,5 +153,14 @@ async function loadTrash(): Promise<TrashItem[]> {
       detail: '계좌',
       deletedAt: a.deletedAt ?? 0,
     })),
+    ...categories
+      .filter((c) => c.deletedAt)
+      .map((c) => ({
+        type: 'category' as const,
+        id: c.id,
+        title: c.name,
+        detail: '분류',
+        deletedAt: c.deletedAt ?? 0,
+      })),
   ].sort((a, b) => b.deletedAt - a.deletedAt)
 }

@@ -5,6 +5,7 @@ import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
 import { SearchPage } from '@/pages/ledger/SearchPage'
 import { BackupPage } from '@/pages/more/BackupPage'
+import { CategoriesPage } from '@/pages/more/CategoriesPage'
 import { FavoritesPage } from '@/pages/more/FavoritesPage'
 import { MorePage } from '@/pages/more/MorePage'
 import { RecurringPage } from '@/pages/more/RecurringPage'
@@ -69,6 +70,7 @@ export const routes: RouteObject[] = [
           { path: '/assets', Component: AssetsPage },
           { path: '/assets/:id', Component: AccountPage },
           { path: '/more', Component: MorePage },
+          { path: '/more/categories', Component: CategoriesPage },
           { path: '/more/recurring', Component: RecurringPage },
           { path: '/more/favorites', Component: FavoritesPage },
           { path: '/more/backup', Component: BackupPage },

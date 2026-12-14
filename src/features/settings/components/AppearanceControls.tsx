@@ -1,3 +1,4 @@
+import { ChoiceGroup } from '@/components/common/ChoiceGroup'
 import {
   FONT_SCALES,
   POINT_COLORS,
@@ -6,7 +7,6 @@ import {
   type PointColor,
   type ThemeMode,
 } from '@/domain/model'
-import { cn } from '@/lib/utils'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -32,49 +32,10 @@ const SCALE_LABELS: Record<FontScale, string> = {
   xl: '큰글씨',
 }
 
-interface ChoiceProps<T extends string> {
-  legend: string
-  name: string
-  labels: Record<T, string>
-  options: readonly T[]
-  value: T
-  onChange: (value: T) => void
-}
-
-function Choice<T extends string>({
-  legend,
-  name,
-  labels,
-  options,
-  value,
-  onChange,
-}: ChoiceProps<T>) {
-  return (
-    <fieldset>
-      <legend className="mb-2 text-label text-ink-muted">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label
-            key={option}
-            className={cn(
-              'flex min-h-tap cursor-pointer items-center rounded-md bg-surface-muted px-3 text-label has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
-              option === value && 'bg-primary text-primary-ink',
-            )}
-          >
-            <input
-              type="radio"
-              className="sr-only"
-              name={name}
-              checked={option === value}
-              onChange={() => onChange(option)}
-            />
-            {labels[option]}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
+const toOptions = <T extends string>(
+  values: readonly T[],
+  labels: Record<T, string>,
+) => values.map((value) => ({ value, label: labels[value] }))
 
 export function AppearanceControls() {
   const appearance = useSettingsStore((state) => state.appearance)
@@ -82,27 +43,21 @@ export function AppearanceControls() {
 
   return (
     <div className="space-y-3">
-      <Choice
+      <ChoiceGroup
         legend="테마"
-        name="theme"
-        labels={THEME_LABELS}
-        options={THEME_MODES}
+        options={toOptions(THEME_MODES, THEME_LABELS)}
         value={appearance.theme}
         onChange={(theme) => update({ theme })}
       />
-      <Choice
+      <ChoiceGroup
         legend="포인트 색"
-        name="pointColor"
-        labels={POINT_LABELS}
-        options={POINT_COLORS}
+        options={toOptions(POINT_COLORS, POINT_LABELS)}
         value={appearance.pointColor}
         onChange={(pointColor) => update({ pointColor })}
       />
-      <Choice
+      <ChoiceGroup
         legend="글자 크기"
-        name="fontScale"
-        labels={SCALE_LABELS}
-        options={FONT_SCALES}
+        options={toOptions(FONT_SCALES, SCALE_LABELS)}
         value={appearance.fontScale}
         onChange={(fontScale) => update({ fontScale })}
       />

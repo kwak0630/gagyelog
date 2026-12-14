@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { UserRound } from 'lucide-react'
+import { useCallback } from 'react'
 import { cn } from '@/lib/utils'
 
 const avatarVariants = cva(
@@ -19,23 +20,24 @@ const avatarVariants = cva(
 interface AvatarProps extends VariantProps<typeof avatarVariants> {
   name?: string
   imageUrl?: string
+  /** DB에 저장한 사진. imageUrl보다 먼저 쓴다. */
+  image?: Blob
 }
 
-export function Avatar({ name, imageUrl, size }: AvatarProps) {
+export function Avatar({ name, imageUrl, image, size }: AvatarProps) {
   const label = name ? `${name} 프로필` : '프로필'
   const className = avatarVariants({ size })
 
+  const imageClass = cn(
+    className,
+    'object-cover ring-2 ring-primary ring-offset-2 ring-offset-bg',
+  )
+
+  if (image) {
+    return <BlobImage image={image} alt={label} className={imageClass} />
+  }
   if (imageUrl) {
-    return (
-      <img
-        src={imageUrl}
-        alt={label}
-        className={cn(
-          className,
-          'object-cover ring-2 ring-primary ring-offset-2 ring-offset-bg',
-        )}
-      />
-    )
+    return <img src={imageUrl} alt={label} className={imageClass} />
   }
 
   const initial = Array.from(name?.trim() ?? '')[0]
@@ -53,4 +55,24 @@ export function Avatar({ name, imageUrl, size }: AvatarProps) {
       {initial ?? <UserRound aria-hidden className="size-1/2" />}
     </span>
   )
+}
+
+interface BlobImageProps {
+  image: Blob
+  alt: string
+  className: string
+}
+
+/** 주소를 만들어 보여주고, 사진이 바뀌거나 사라지면 주소를 지워 메모리를 비운다. */
+function BlobImage({ image, alt, className }: BlobImageProps) {
+  const showImage = useCallback(
+    (element: HTMLImageElement | null) => {
+      if (!element) return
+      const url = URL.createObjectURL(image)
+      element.src = url
+      return () => URL.revokeObjectURL(url)
+    },
+    [image],
+  )
+  return <img ref={showImage} alt={alt} className={className} />
 }
