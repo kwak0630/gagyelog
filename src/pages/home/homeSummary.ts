@@ -36,6 +36,8 @@ export interface HomeData {
 
 export interface HomeRow {
   id: string
+  /** 눌러서 고칠 수 있는 실제 거래의 id */
+  transactionId?: string
   date: DateString
   kind: TransactionKind
   title: string
@@ -80,6 +82,7 @@ export function buildHomeSummary(
     date: DateString,
     source: RowSource,
     isScheduled: boolean,
+    transactionId?: string,
   ): HomeRow {
     const { kind = 'expense', amount = 0, fx, time } = source
     const category = categories.get(source.categoryId ?? '')
@@ -87,6 +90,7 @@ export function buildHomeSummary(
     const to = accountNames.get(source.toAccountId ?? '')
     return {
       id,
+      transactionId: kind === 'adjust' ? undefined : transactionId,
       date,
       kind,
       title: source.content || category?.name || KIND_TITLES[kind],
@@ -118,7 +122,9 @@ export function buildHomeSummary(
       ({ rule, date }) =>
         toRow(`${rule.id}:${date}`, date, rule.template, true),
     ),
-    ...transactions.filter(isFuture).map((t) => toRow(t.id, t.date, t, true)),
+    ...transactions
+      .filter(isFuture)
+      .map((t) => toRow(t.id, t.date, t, true, t.id)),
   ]
     .filter(({ kind }) => kind === 'expense' || kind === 'transfer')
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -148,7 +154,7 @@ export function buildHomeSummary(
     upcoming: upcoming.filter(({ date }) => date <= getUpcomingEnd(today)),
     today: {
       spent: sumExpense(todayTransactions),
-      rows: todayTransactions.map((t) => toRow(t.id, t.date, t, false)),
+      rows: todayTransactions.map((t) => toRow(t.id, t.date, t, false, t.id)),
     },
   }
 }

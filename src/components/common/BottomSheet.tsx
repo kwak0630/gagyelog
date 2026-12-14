@@ -35,7 +35,8 @@ export function BottomSheet({
                 <X aria-hidden className="size-5" />
               </Drawer.Close>
             </header>
-            <Drawer.Content className="min-h-0 overflow-y-auto overscroll-contain p-4 pt-2">
+            {/* scroll-pb: 포커스한 요소가 아래에 고정된 버튼 밑에 숨지 않게 한다. */}
+            <Drawer.Content className="min-h-0 scroll-pb-28 overflow-y-auto overscroll-contain p-4 pt-2">
               {children}
             </Drawer.Content>
           </Drawer.Popup>

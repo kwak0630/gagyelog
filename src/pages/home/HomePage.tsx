@@ -4,18 +4,22 @@ import { ListCard, TransactionRow } from '@/components/common/TransactionRow'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
 import type { Period } from '@/domain/period'
 import { getIcon } from '@/lib/icons'
-import type { HomeSummary } from './homeSummary'
+import { useUiStore } from '@/stores/uiStore'
+import type { HomeRow, HomeSummary } from './homeSummary'
 import { useHome } from './useHome'
 
 const MAX_UPCOMING = 3
 
 export function HomePage() {
   const home = useHome()
+  const openEntrySheet = useUiStore((state) => state.openEntrySheet)
   // IndexedDB는 금방 읽히므로 로딩 표시가 번쩍이지 않게 비워 둔다.
   if (!home) return <title>홈 · 가계log</title>
 
   const { profileName, period, monthStartDay, summary } = home
   const { upcoming, today } = summary
+  const getOnClick = ({ transactionId }: HomeRow) =>
+    transactionId ? () => openEntrySheet(transactionId) : undefined
 
   return (
     <div className="space-y-4">
@@ -43,6 +47,7 @@ export function HomePage() {
               kind={row.kind}
               amount={row.amount}
               isEstimated={row.isEstimated}
+              onClick={getOnClick(row)}
               isScheduled
             />
           ))}
@@ -63,6 +68,7 @@ export function HomePage() {
               kind={row.kind}
               amount={row.amount}
               isEstimated={row.isEstimated}
+              onClick={getOnClick(row)}
             />
           ))}
         </ListCard>

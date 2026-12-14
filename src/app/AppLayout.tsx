@@ -1,12 +1,12 @@
 import { Outlet, ScrollRestoration } from 'react-router'
-import { BottomSheet } from '@/components/common/BottomSheet'
 import { Fab } from '@/components/common/Fab'
 import { TabBar } from '@/components/common/TabBar'
+import { Toaster } from '@/components/common/Toaster'
+import { EntrySheet } from '@/features/transaction'
 import { useUiStore } from '@/stores/uiStore'
 
 export function AppLayout() {
-  const isEntrySheetOpen = useUiStore((state) => state.isEntrySheetOpen)
-  const setEntrySheetOpen = useUiStore((state) => state.setEntrySheetOpen)
+  const openEntrySheet = useUiStore((state) => state.openEntrySheet)
 
   return (
     <>
@@ -18,19 +18,13 @@ export function AppLayout() {
       {/* 빈 곳은 아래 내용이 눌리도록 클릭을 통과시킨다. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl flex-col gap-3 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] *:pointer-events-auto">
         <div className="mr-1 self-end">
-          <Fab onClick={() => setEntrySheetOpen(true)} />
+          <Fab onClick={() => openEntrySheet()} />
         </div>
         <TabBar />
       </div>
 
-      <BottomSheet
-        open={isEntrySheetOpen}
-        onOpenChange={setEntrySheetOpen}
-        title="직접 입력"
-      >
-        {/* 7단계에서 입력 화면으로 바꾼다. */}
-        <p className="pb-4 text-ink-muted">입력 화면을 준비하고 있어요.</p>
-      </BottomSheet>
+      <EntrySheet />
+      <Toaster />
       <ScrollRestoration />
     </>
   )
