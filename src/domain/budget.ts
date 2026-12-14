@@ -1,14 +1,25 @@
 import type { Budget, DateString, MonthString, Transaction } from './model'
 import { countDays, type Period } from './period'
 
+type Summable = Pick<Transaction, 'kind' | 'amount' | 'fee' | 'deletedAt'>
+
 /** 지출 합계. 이체 원금과 잔액 보정은 빼고 이체 수수료는 넣는다. */
-export function sumExpense(transactions: readonly Transaction[]): number {
+export function sumExpense(transactions: readonly Summable[]): number {
   return transactions.reduce((sum, { kind, amount, fee = 0, deletedAt }) => {
     if (deletedAt) return sum
     if (kind === 'expense') return sum + amount
     if (kind === 'transfer') return sum + fee
     return sum
   }, 0)
+}
+
+/** 수입 합계. 잔액 보정은 수입이 아니다. */
+export function sumIncome(transactions: readonly Summable[]): number {
+  return transactions.reduce(
+    (sum, { kind, amount, deletedAt }) =>
+      kind === 'income' && !deletedAt ? sum + amount : sum,
+    0,
+  )
 }
 
 /**

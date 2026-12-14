@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import {
+  formatCompactMoney,
   formatForeignMoney,
   formatMoney,
   formatTransactionAmount,
@@ -34,4 +35,17 @@ it.each([
   [-1349, 'USD', 'USD −13.49'],
 ])('formatForeignMoney(%s, %s) → %s', (amount, currency, expected) => {
   expect(formatForeignMoney(amount, currency)).toBe(expected)
+})
+
+it.each([
+  [9_999, '9,999'],
+  [10_000, '1만'],
+  [281_050, '28.1만'],
+  [-54_850, '−5.5만'],
+  [999_950, '100만'],
+  [12_345_678, '1,235만'],
+  [99_999_999, '1억'],
+  [1_234_000_000, '12.3억'],
+])('formatCompactMoney(%s) → %s', (amount, expected) => {
+  expect(formatCompactMoney(amount)).toBe(expected)
 })

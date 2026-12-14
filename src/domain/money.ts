@@ -34,3 +34,19 @@ export function formatForeignMoney(
   const sign = originalAmount < 0 ? MINUS : ''
   return `${currency} ${sign}${formatMoney(Number(integer))}${fraction ? `.${fraction}` : ''}`
 }
+
+/**
+ * 달력 칸처럼 좁은 곳에 쓰는 짧은 금액. 1만 원부터 '3.2만'으로 줄인다.
+ * 칸에 들어가도록 100만 원부터는 만 아래를 반올림한다.
+ */
+export function formatCompactMoney(amount: number): string {
+  const value = Math.abs(amount)
+  const sign = amount < 0 ? MINUS : ''
+  if (value < 10_000) return formatMoney(amount)
+  // 소수 첫째 자리까지. 정수로 반올림한 뒤 나눈다.
+  const inTenths = (unit: number) => Math.round(value / (unit / 10)) / 10
+  if (inTenths(10_000) < 100) return `${sign}${inTenths(10_000)}만`
+  const man = Math.round(value / 10_000)
+  if (man < 10_000) return `${sign}${formatter.format(man)}만`
+  return `${sign}${formatter.format(inTenths(100_000_000))}억`
+}

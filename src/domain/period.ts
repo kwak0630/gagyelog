@@ -62,3 +62,10 @@ export function getPeriodContaining(
 export function countDays(start: DateString, end: DateString): number {
   return differenceInCalendarDays(toDate(end), toDate(start)) + 1
 }
+
+/** '11/25 ~ 12/24' */
+export function formatPeriod({ start, end }: Period): string {
+  const short = (date: DateString) =>
+    date.slice(5).split('-').map(Number).join('/')
+  return `${short(start)} ~ ${short(end)}`
+}

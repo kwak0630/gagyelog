@@ -21,7 +21,7 @@ it.each(['가계부', '통계', '자산', '더보기'])(
     renderApp()
     await userEvent.click(screen.getByRole('link', { name }))
     expect(
-      await screen.findByRole('heading', { level: 1, name }),
+      await screen.findByRole('heading', { level: 1, name: new RegExp(name) }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(
       name,

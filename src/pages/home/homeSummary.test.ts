@@ -39,6 +39,7 @@ function build(data: Partial<HomeData>) {
     {
       accounts: [makeAccount({})],
       categories: [food],
+      tags: [],
       transactions: [],
       rules: [],
       budgets: [],

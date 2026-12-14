@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { Avatar } from '@/components/common/Avatar'
 import { SummaryCard } from '@/components/common/SummaryCard'
-import { ListCard, TransactionRow } from '@/components/common/TransactionRow'
+import { ListCard } from '@/components/common/TransactionRow'
 import { formatMoney, formatTransactionAmount } from '@/domain/money'
-import type { Period } from '@/domain/period'
+import { formatPeriod } from '@/domain/period'
 import { BudgetSheet } from '@/features/budget'
-import { QuickFavorites } from '@/features/transaction'
-import { getIcon } from '@/lib/icons'
-import { useUiStore } from '@/stores/uiStore'
-import type { HomeRow, HomeSummary } from './homeSummary'
+import { EntryRowItem, QuickFavorites } from '@/features/transaction'
+import type { HomeSummary } from './homeSummary'
 import { useHome } from './useHome'
 
 const MAX_UPCOMING = 3
@@ -16,14 +14,11 @@ const MAX_UPCOMING = 3
 export function HomePage() {
   const home = useHome()
   const [isBudgetSheetOpen, setBudgetSheetOpen] = useState(false)
-  const openEntrySheet = useUiStore((state) => state.openEntrySheet)
   // IndexedDB는 금방 읽히므로 로딩 표시가 번쩍이지 않게 비워 둔다.
   if (!home) return <title>홈 · 가계log</title>
 
   const { profileName, period, monthStartDay, summary } = home
   const { upcoming, today } = summary
-  const getOnClick = ({ target }: HomeRow) =>
-    target ? () => openEntrySheet(target) : undefined
 
   return (
     <div className="space-y-4">
@@ -47,17 +42,7 @@ export function HomePage() {
       {upcoming.length > 0 && (
         <ListCard title="다가오는 결제" aside={`${upcoming.length}건`}>
           {upcoming.slice(0, MAX_UPCOMING).map((row) => (
-            <TransactionRow
-              key={row.id}
-              icon={`${Number(row.date.slice(8))}일`}
-              title={row.title}
-              meta={row.meta}
-              kind={row.kind}
-              amount={row.amount}
-              isEstimated={row.isEstimated}
-              onClick={getOnClick(row)}
-              isScheduled
-            />
+            <EntryRowItem key={row.id} row={row} showsDate />
           ))}
         </ListCard>
       )}
@@ -68,16 +53,7 @@ export function HomePage() {
           aside={`${formatTransactionAmount('expense', today.spent)}원`}
         >
           {today.rows.map((row) => (
-            <TransactionRow
-              key={row.id}
-              icon={getIcon(row.iconName)}
-              title={row.title}
-              meta={row.meta}
-              kind={row.kind}
-              amount={row.amount}
-              isEstimated={row.isEstimated}
-              onClick={getOnClick(row)}
-            />
+            <EntryRowItem key={row.id} row={row} />
           ))}
         </ListCard>
       ) : (
@@ -145,9 +121,4 @@ function getBudgetMessage({ pace, scheduled }: HomeSummary) {
     label: '하루에 이만큼 쓰면 딱 맞아요',
     amount: pace.dailyAllowance,
   }
-}
-
-function formatPeriod({ start, end }: Period) {
-  const short = (date: string) => date.slice(5).split('-').map(Number).join('/')
-  return `${short(start)} ~ ${short(end)}`
 }

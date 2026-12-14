@@ -1,8 +1,10 @@
 import { create } from 'zustand'
+import type { DateString, MonthString } from '@/domain/model'
 
 /** 무엇을 적거나 고칠지 */
 export type EntrySheetTarget =
-  | { type: 'new' }
+  /** date를 생략하면 오늘 */
+  | { type: 'new'; date?: DateString }
   | { type: 'transaction'; id: string }
   | { type: 'rule'; id: string }
 
@@ -13,13 +15,29 @@ interface EntrySheetState {
   session: number
 }
 
+export type LedgerView = 'list' | 'calendar'
+
+/** 가계부 탭에서 보던 자리. 다른 탭에 다녀와도 이어서 본다. */
+interface LedgerState {
+  view: LedgerView
+  /** 생략하면 이번 달 */
+  month?: MonthString
+  /** 달력에서 고른 날 */
+  date?: DateString
+}
+
 interface UiState {
+  ledger: LedgerState
+  updateLedger: (patch: Partial<LedgerState>) => void
   entrySheet: EntrySheetState
   openEntrySheet: (target?: EntrySheetTarget) => void
   closeEntrySheet: () => void
 }
 
 export const useUiStore = create<UiState>()((set) => ({
+  ledger: { view: 'calendar' },
+  updateLedger: (patch) =>
+    set(({ ledger }) => ({ ledger: { ...ledger, ...patch } })),
   entrySheet: { isOpen: false, target: { type: 'new' }, session: 0 },
   openEntrySheet: (target = { type: 'new' }) =>
     set(({ entrySheet }) => ({

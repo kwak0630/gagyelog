@@ -6,3 +6,13 @@ import type { DateString } from './model'
 export const toDate = (date: DateString): Date => parseISO(date)
 export const toDateString = (date: Date): DateString =>
   format(date, 'yyyy-MM-dd')
+
+export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
+
+/** '12월 14일 월요일'. 오늘과 해가 다르면 앞에 해를 붙인다. */
+export function formatDay(date: DateString, today: DateString): string {
+  const [year, month, day] = date.split('-').map(Number)
+  const label = `${month}월 ${day}일 ${WEEKDAYS[toDate(date).getDay()]}요일`
+  if (date === today) return `${label} · 오늘`
+  return date.slice(0, 4) === today.slice(0, 4) ? label : `${year}년 ${label}`
+}

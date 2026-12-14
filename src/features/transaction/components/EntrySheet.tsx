@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BottomSheet } from '@/components/common/BottomSheet'
 import { db } from '@/db/db'
 import { toDateString } from '@/domain/date'
-import type { Account, Transaction } from '@/domain/model'
+import type { Account, DateString, Transaction } from '@/domain/model'
 import { getNextDate, toRepeatChoice } from '@/features/recurring'
 import { useUiStore, type EntrySheetTarget } from '@/stores/uiStore'
 import {
@@ -98,7 +98,7 @@ async function loadDraft(
     case 'new':
       return {
         target: { type: 'new' },
-        draft: createNewDraft(accounts, history),
+        draft: createNewDraft(accounts, history, sheetTarget.date),
       }
     case 'transaction': {
       const transaction = await db.transactions.get(sheetTarget.id)
@@ -133,7 +133,11 @@ async function getTagNames(ids: string[]): Promise<string[]> {
   return tags.flatMap((tag) => (tag && !tag.deletedAt ? [tag.name] : []))
 }
 
-function createNewDraft(accounts: Account[], history: Transaction[]) {
+function createNewDraft(
+  accounts: Account[],
+  history: Transaction[],
+  date?: DateString,
+) {
   const usable = accounts.filter((a) => !a.isHidden && !a.deletedAt)
   // 가장 최근에 적은 거래의 계좌를 기본값으로 쓴다.
   const latest = history.reduce<Transaction | undefined>(
@@ -142,5 +146,8 @@ function createNewDraft(accounts: Account[], history: Transaction[]) {
   )
   const account = usable.find(({ id }) => id === latest?.accountId) ?? usable[0]
   const now = new Date()
-  return createDraft(toDateString(now), format(now, 'HH:mm'), account?.id ?? '')
+  const today = toDateString(now)
+  // 다른 날에 쓴 시각은 알 수 없으니 비워 둔다.
+  const time = !date || date === today ? format(now, 'HH:mm') : ''
+  return createDraft(date ?? today, time, account?.id ?? '')
 }

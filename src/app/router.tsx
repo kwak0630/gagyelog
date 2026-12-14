@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AssetsPage } from '@/pages/assets/AssetsPage'
 import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
+import { SearchPage } from '@/pages/ledger/SearchPage'
 import { FavoritesPage } from '@/pages/more/FavoritesPage'
 import { MorePage } from '@/pages/more/MorePage'
 import { RecurringPage } from '@/pages/more/RecurringPage'
@@ -48,6 +49,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', Component: HomePage },
           { path: '/ledger', Component: LedgerPage },
+          { path: '/ledger/search', Component: SearchPage },
           { path: '/stats', Component: StatsPage },
           { path: '/assets', Component: AssetsPage },
           { path: '/more', Component: MorePage },
