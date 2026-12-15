@@ -25,6 +25,12 @@ create table public.challenge_members (
   primary key (challenge_id, user_id)
 );
 
+-- 앱(로그인한 사용자)에 필요한 권한만 준다. 로그인 전(anon)에는 아무것도 열지 않는다.
+-- 대시보드의 "Grant API access to new tables automatically"를 꺼 두어도 동작한다.
+revoke all on public.challenges, public.challenge_members from anon, authenticated;
+grant select on public.challenges to authenticated;
+grant select, update, delete on public.challenge_members to authenticated;
+
 alter table public.challenges enable row level security;
 alter table public.challenge_members enable row level security;
 
