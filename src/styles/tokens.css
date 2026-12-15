@@ -30,6 +30,10 @@
   --preview-dark-bg: #0d0e12;
   --preview-dark-surface: #1f222a;
 
+  /* 색 동그라미 테두리(사용자 요청). 다크는 검정 테두리가 안 보여 아래 .dark에서 바꾼다. */
+  --swatch-border: #ffffff;
+  --swatch-border-selected: #000000;
+
   /* 현재 포인트 색 (기본 mustard) */
   --primary: var(--pt-mustard);
   --primary-ink: #14151a;
@@ -38,6 +42,8 @@
   /* 사용자 선택: 눈에 덜 띄는 연회색. 흰 바탕 대비가 낮다(1.4:1). */
   --focus: #dddddd;
   --focus-inner: transparent;
+  --swatch-border: var(--line);
+  --swatch-border-selected: var(--ink);
 
   /* 차트 전용. 글자색으로 쓰지 않는다. */
   --cat-1: #3158f5; /* 식비 */

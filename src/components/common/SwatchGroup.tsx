@@ -36,7 +36,7 @@ export function SwatchGroup<T extends string>({
             {/* 테두리 굵기·명암으로 알려서 색을 구분하기 어려워도 고른 것이 보인다. */}
             <span
               aria-hidden
-              className="aspect-square w-full rounded-full border-2 border-line group-has-checked:border-ink-muted"
+              className="aspect-square w-full rounded-full border-2 border-swatch-border group-has-checked:border-swatch-border-selected"
               style={{ background: option.color }}
             />
           </label>
