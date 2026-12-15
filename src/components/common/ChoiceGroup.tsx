@@ -9,6 +9,8 @@ interface ChoiceGroupProps<T extends string> {
   onChange: (value: T) => void
   /** 한 줄에 두고 옆으로 밀어 본다. 고른 것이 보이도록 처음에 그 자리로 옮긴다. */
   scroll?: boolean
+  /** swatch: 색 동그라미만 보여준다. 고른 표시는 content가 group-has-checked로 그린다. */
+  variant?: 'chip' | 'swatch'
 }
 
 /** 여러 개 중 하나 고르기 */
@@ -18,6 +20,7 @@ export function ChoiceGroup<T extends string>({
   value,
   onChange,
   scroll = false,
+  variant = 'chip',
 }: ChoiceGroupProps<T>) {
   const name = useId()
   // 처음 그릴 때만 옮긴다. 누를 때마다 옮기면 손가락 아래에서 칩이 움직인다.
@@ -50,8 +53,13 @@ export function ChoiceGroup<T extends string>({
           <label
             key={option.value}
             className={cn(
-              'relative flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-surface-muted px-3 text-label whitespace-nowrap has-focus-visible:focus-ring',
-              option.value === value && 'bg-primary text-primary-ink',
+              'relative flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center has-focus-visible:focus-ring',
+              variant === 'chip'
+                ? 'gap-1.5 rounded-md bg-surface-muted px-3 text-label whitespace-nowrap'
+                : 'group rounded-full',
+              variant === 'chip' &&
+                option.value === value &&
+                'bg-primary text-primary-ink',
             )}
           >
             <input

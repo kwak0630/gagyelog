@@ -19,6 +19,7 @@ function renderApp(path: string) {
 
 it('월 시작일과 주 시작 요일을 바꾸면 바로 저장한다', async () => {
   renderApp('/more')
+  await userEvent.click(await screen.findByRole('link', { name: '장부 설정' }))
   const select = await screen.findByRole('combobox', { name: '월 시작일' })
   expect(select).toHaveAccessibleDescription(/\/1 ~ /)
   await userEvent.selectOptions(select, '25일')

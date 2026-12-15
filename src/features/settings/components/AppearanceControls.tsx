@@ -51,7 +51,20 @@ export function AppearanceControls() {
       />
       <ChoiceGroup
         legend="포인트 색"
-        options={toOptions(POINT_COLORS, POINT_LABELS)}
+        // 이름은 스크린 리더만 읽고 화면에는 색 동그라미만 보인다.
+        options={POINT_COLORS.map((value) => ({
+          value,
+          label: POINT_LABELS[value],
+          content: (
+            <span
+              aria-hidden
+              // 고른 색은 동그라미 자체의 테두리를 진하게 한다. 색과 상관없이 보인다.
+              className="size-8 rounded-full border-2 border-line group-has-checked:border-ink"
+              style={{ background: `var(--pt-${value})` }}
+            />
+          ),
+        }))}
+        variant="swatch"
         value={appearance.pointColor}
         onChange={(pointColor) => update({ pointColor })}
       />

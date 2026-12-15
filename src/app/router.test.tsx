@@ -42,7 +42,8 @@ it('어느 탭에서든 FAB로 입력 시트를 연다', async () => {
 
 it('더보기에서 바꾼 화면 설정을 적용하고 저장한다', async () => {
   renderApp('/more')
-  await userEvent.click(screen.getByRole('radio', { name: '다크' }))
+  await userEvent.click(screen.getByRole('link', { name: '화면 설정' }))
+  await userEvent.click(await screen.findByRole('radio', { name: '다크' }))
   await userEvent.click(screen.getByRole('radio', { name: '틸' }))
   expect(document.documentElement).toHaveClass('dark')
   expect(document.documentElement.dataset.pt).toBe('teal')
