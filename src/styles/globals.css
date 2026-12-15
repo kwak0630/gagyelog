@@ -65,6 +65,7 @@
   --color-primary-ink: var(--primary-ink);
   --color-primary-text: var(--primary-text);
   --color-focus: var(--focus);
+  --color-focus-inner: var(--focus-inner);
   --color-expense: var(--expense);
   --color-income: var(--income);
   --color-transfer: var(--transfer);
@@ -125,6 +126,13 @@
   --ring: var(--focus);
 }
 
+/* 포커스 테두리: 포인트 색 3px + 필요하면 안쪽 잉크색 선(--focus-inner) 2px */
+@utility focus-ring {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-inner);
+}
+
 /* 입력 칸: 금액 칸(MoneyInput)과 같은 박스. 누를 곳이 한눈에 보이게 한다. */
 @utility field-input {
   min-height: 2.75rem;
@@ -156,7 +164,6 @@
     word-break: keep-all;
   }
   :focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
+    @apply focus-ring;
   }
 }

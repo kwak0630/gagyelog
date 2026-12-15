@@ -47,7 +47,7 @@ export function AmountPanel({
       <div className="sticky -top-2 z-10 flex min-h-16 items-start gap-2 bg-surface py-1">
         {draft.kind !== 'transfer' && (
           // 목록에는 통화 이름까지, 닫혔을 때는 코드만 보이게 투명한 select를 덮는다.
-          <div className="relative flex min-h-tap shrink-0 items-center gap-1 rounded-full bg-surface-muted px-3 text-label font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+          <div className="relative flex min-h-tap shrink-0 items-center gap-1 rounded-full bg-surface-muted px-3 text-label font-semibold has-focus-visible:focus-ring">
             <span aria-hidden>{currency}</span>
             <ChevronDown aria-hidden className="size-4" />
             <select

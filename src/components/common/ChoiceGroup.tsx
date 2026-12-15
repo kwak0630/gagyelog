@@ -50,7 +50,7 @@ export function ChoiceGroup<T extends string>({
           <label
             key={option.value}
             className={cn(
-              'relative flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-surface-muted px-3 text-label whitespace-nowrap has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
+              'relative flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-surface-muted px-3 text-label whitespace-nowrap has-focus-visible:focus-ring',
               option.value === value && 'bg-primary text-primary-ink',
             )}
           >

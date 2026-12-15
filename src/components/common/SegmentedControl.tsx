@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({
         <label
           key={option.value}
           className={cn(
-            'relative flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-sm px-2 text-label text-ink-muted has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
+            'relative flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-sm px-2 text-label text-ink-muted has-focus-visible:focus-ring',
             option.value === value &&
               'bg-primary font-semibold text-primary-ink',
           )}

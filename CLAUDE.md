@@ -111,7 +111,7 @@ tests/e2e/             # Playwright
 | `primary` | = 선택한 프리셋 (기본 mustard) | | 포인트 면 |
 | `primary-ink` | #14151a | #0d0e12 | primary 면 위 글자 (진한 프리셋은 light에서 #fff) |
 | `primary-text` | #8b5a00 | #F2C45A | 포인트를 글자로 쓸 때(활성 탭, 링크) |
-| `focus` | #8b5a00 | #F2C45A | 포커스 링 3px |
+| `focus` | #E3CD07 | #F2C45A | 포커스 링 3px. 라이트 머스터드는 노랑이 흰 바탕에서 안 보여 안쪽에 `focus-inner`(ink) 2px 선을 함께 둔다 |
 | `expense` | #cf2a30 | #ff7378 | 지출 (− 부호) |
 | `income` | #2563eb | #76a4ff | 수입 (+ 부호) |
 | `transfer` | #5c616d | #a3a8b4 | 이체 |
@@ -187,7 +187,7 @@ html.dark[data-pt="teal"] { --primary-ink:#0d0e12; }
 - **FAB**: 3.5rem 원, `primary` / `primary-ink`, shadow-fab. 어느 탭에서든 입력 바텀시트를 연다.
 - **Button**: min-height 3rem, radius-md, 600. variant: primary(primary 면) · secondary(surface-muted) · ghost(primary-text 글자) · danger(expense 글자 + line 테두리). disabled opacity .4.
 - **Avatar**: 기본 2.5rem(sm 1.75 / lg 4.5rem), 원형. 사진이면 bg 2px + primary 2px 링, 없으면 primary 면에 이니셜, 미설정은 점선. **프로필 이미지 업로드**(정사각 크롭·압축 후 IndexedDB Blob 저장).
-- 포커스: `:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }`.
+- 포커스: `focus-ring` 유틸리티 = `outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-inner)`. 직접 그리는 곳은 `has-focus-visible:focus-ring`.
 
 ### 화면 시안 요약 (390×844 기준)
 - **홈**: 헤더(아바타 · "12월" · 알림 버튼) → SummaryCard(이번 달 지출, 예산 대비 %, 남은 일수) → 하루 권장 지출 카드("하루에 이만큼 쓰면 딱 맞아요 30,320원") → 빠른 입력 칩(즐겨찾기) → 다가오는 결제(예정 거래, 외화는 "예상 환율 적용") → 오늘 내역 목록 → 탭바+FAB.

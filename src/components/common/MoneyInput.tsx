@@ -22,7 +22,7 @@ export function MoneyInput({
   return (
     <span
       className={cn(
-        'flex min-h-tap items-center gap-1 rounded-md bg-surface-muted px-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
+        'flex min-h-tap items-center gap-1 rounded-md bg-surface-muted px-3 has-focus-visible:focus-ring',
         className,
       )}
     >
