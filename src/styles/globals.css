@@ -153,12 +153,6 @@
 }
 
 @layer base {
-  /* 아이폰 사파리는 16px보다 작은 입력 칸을 누르면 화면을 확대한다. 글자 크기를 줄여도 16px은 지킨다. */
-  input,
-  select,
-  textarea {
-    font-size: max(1em, 16px);
-  }
   * {
     @apply border-line;
   }

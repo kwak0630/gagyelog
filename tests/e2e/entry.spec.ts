@@ -65,3 +65,26 @@ test('외화로 적으면 그날 환율로 원화를 정해 저장한다', async
   await sheet.getByRole('button', { name: '저장' }).click()
   await expect(row(page, /USD 20.50.*−28,536원/)).toBeVisible()
 })
+
+test('아이폰에서만 입력 칸 자동 확대를 막고, 입력 글자는 글자 크기 설정을 따른다', async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'gagyelog:appearance',
+      JSON.stringify({ theme: 'light', pointColor: 'mustard', fontScale: 's' }),
+    ),
+  )
+  await page.goto('/')
+  const viewport = await page
+    .locator('meta[name="viewport"]')
+    .getAttribute('content')
+  expect(viewport?.includes('maximum-scale=1')).toBe(
+    testInfo.project.name === 'iphone',
+  )
+  await page.getByRole('button', { name: /내역 추가$/ }).click()
+  await expect(page.getByRole('textbox', { name: '내용' })).toHaveCSS(
+    'font-size',
+    '14px',
+  )
+})

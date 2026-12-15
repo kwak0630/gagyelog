@@ -26,6 +26,15 @@
         root.classList.toggle('dark', dark)
         root.dataset.pt = saved.pointColor || 'mustard'
         root.dataset.size = saved.fontScale || 'm'
+        // 아이폰은 16px보다 작은 입력 칸을 누르면 화면을 확대한다. 글자 크기 설정을 따르도록
+        // 아이폰에서만 자동 확대를 막는다. 아이폰은 이 값이 있어도 두 손가락 확대는 된다.
+        var isIos =
+          /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        if (isIos) {
+          var viewport = document.querySelector('meta[name="viewport"]')
+          viewport.content += ', maximum-scale=1'
+        }
       })()
     </script>
     <title>가계log</title>

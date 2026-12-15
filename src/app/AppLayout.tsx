@@ -32,8 +32,13 @@ export function AppLayout() {
 
   return (
     <>
+      {/* 홈 화면 앱은 상태 표시줄이 화면 위에 겹친다. 그 밑으로 내용이 비쳐 뿌옇게 보이지 않게 바탕색으로 가린다. */}
+      <div
+        aria-hidden
+        className="fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-bg"
+      />
       {/* 아래 여백은 떠 있는 탭바와 FAB에 마지막 내용이 가리지 않을 만큼 둔다. */}
-      <main className="mx-auto max-w-xl space-y-6 pt-[calc(env(safe-area-inset-top)+0.5rem)] pr-[calc(env(safe-area-inset-right)+1rem)] pb-[calc(env(safe-area-inset-bottom)+10rem)] pl-[calc(env(safe-area-inset-left)+1rem)]">
+      <main className="mx-auto max-w-xl space-y-6 pt-[calc(env(safe-area-inset-top)+1rem)] pr-[calc(env(safe-area-inset-right)+1rem)] pb-[calc(env(safe-area-inset-bottom)+10rem)] pl-[calc(env(safe-area-inset-left)+1rem)]">
         <Outlet />
       </main>
 

@@ -1,6 +1,7 @@
 import { createElement, useState } from 'react'
 import { BottomSheet } from '@/components/common/BottomSheet'
 import { ChoiceGroup } from '@/components/common/ChoiceGroup'
+import { SwatchGroup } from '@/components/common/SwatchGroup'
 import { Field } from '@/components/common/FormField'
 import { Button } from '@/components/ui/button'
 import type { Category } from '@/domain/model'
@@ -25,16 +26,7 @@ const COLOR_NAMES = [
 const COLOR_OPTIONS = COLOR_NAMES.map((label, index) => ({
   value: `cat-${index + 1}`,
   label,
-  content: (
-    <>
-      <span
-        aria-hidden
-        className="mr-1.5 size-4 rounded-full ring-2 ring-surface"
-        style={{ background: `var(--cat-${index + 1})` }}
-      />
-      {label}
-    </>
-  ),
+  color: `var(--cat-${index + 1})`,
 }))
 const ICON_OPTIONS = CATEGORY_ICONS.map(([value, label]) => ({
   value,
@@ -141,7 +133,7 @@ function CategoryForm({ kind, category, onClose }: CategoryFormProps) {
       />
       {/* 수입은 차트로 그리지 않아 색이 쓰이지 않는다. */}
       {kind === 'expense' && (
-        <ChoiceGroup
+        <SwatchGroup
           legend="차트 색"
           options={COLOR_OPTIONS}
           value={color}

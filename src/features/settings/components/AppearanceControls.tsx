@@ -1,3 +1,4 @@
+import { SwatchGroup } from '@/components/common/SwatchGroup'
 import { useId, type ReactNode } from 'react'
 import {
   FONT_SCALES,
@@ -67,34 +68,16 @@ export function AppearanceControls() {
         )}
       </Group>
 
-      <Group legend="포인트 색">
-        {(name) => (
-          <div className="flex justify-between gap-1">
-            {POINT_COLORS.map((pointColor) => (
-              <label
-                key={pointColor}
-                className="group grid min-h-tap max-w-11 flex-1 cursor-pointer place-items-center rounded-full has-focus-visible:focus-ring"
-              >
-                {/* 이름은 스크린 리더만 읽고 화면에는 색 동그라미만 보인다. */}
-                <input
-                  type="radio"
-                  className="sr-only"
-                  name={name}
-                  aria-label={POINT_LABELS[pointColor]}
-                  checked={appearance.pointColor === pointColor}
-                  onChange={() => update({ pointColor })}
-                />
-                {/* 고른 색은 테두리를 진하게 해 색과 상관없이 알아볼 수 있게 한다. */}
-                <span
-                  aria-hidden
-                  className="aspect-square w-full rounded-full border-2 border-line group-has-checked:border-ink-muted"
-                  style={{ background: `var(--pt-${pointColor})` }}
-                />
-              </label>
-            ))}
-          </div>
-        )}
-      </Group>
+      <SwatchGroup
+        legend="포인트 색"
+        options={POINT_COLORS.map((pointColor) => ({
+          value: pointColor,
+          label: POINT_LABELS[pointColor],
+          color: `var(--pt-${pointColor})`,
+        }))}
+        value={appearance.pointColor}
+        onChange={(pointColor) => update({ pointColor })}
+      />
 
       <Group legend="글자 크기">
         {(name) => (
