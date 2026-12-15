@@ -182,7 +182,7 @@ html.dark[data-pt="sage"] { --primary-ink:#0d0e12; }
 - **TransactionRow**: surface 카드(radius-lg, 좌우 space-4) 안의 행. 아이콘 타일 2.5rem(surface-muted, radius-md, 선 아이콘 stroke 1.8) · 제목(1행 말줄임) + 보조 줄(분류·시간·결제수단, ink-muted) · 오른쪽 금액(부호+색, tabular-nums). 행 사이 1px `line`. min-height 44px, xl에서 56px + 보조 줄 숨김. 날짜 구분 헤더는 caption.
   - 외화 거래: 보조 줄에 "USD 13.49", 예상 상태면 "예상" 배지.
   - 예정 거래: 점선/연한 처리.
-- **TabBar**: 하단 플로팅 잉크 바(bg `ink`, 글자 `bg`, radius-lg 16px(사용자 요청), 좌우 margin space-3). 탭 5개 **홈 · 가계부 · 통계 · 자산 · 더보기**. 비활성 opacity .6, 활성 `aria-current="page"` + 600. 아이콘 1.375rem.
+- **TabBar**: 하단 플로팅 흰 바(bg `surface`, 1px `line` 테두리, 그림자 없음, radius-lg 16px, 좌우 margin space-3). 탭 5개 **홈 · 가계부 · 통계 · 자산 · 더보기**. 활성 `ink` + 600 + `aria-current="page"`, 비활성 `ink-muted`. 아이콘 1.375rem. (2026-12-15 사용자 선택: 검정 바 → 흰 바)
 - **FAB**: 3.5rem 원, `primary` / `primary-ink`, 그림자 없음. 어느 탭에서든 입력 바텀시트를 연다.
 - **Button**: min-height 3rem, radius-md, 600. variant: primary(primary 면) · secondary(surface-muted) · ghost(primary-text 글자) · danger(expense 글자 + line 테두리). disabled opacity .4.
 - **Avatar**: 기본 2.5rem(sm 1.75 / lg 4.5rem), 원형. 사진이면 테두리 없이(사용자 요청으로 링 제거), 없으면 primary 면에 이니셜, 미설정은 점선. **프로필 이미지 업로드**(정사각 크롭·압축 후 IndexedDB Blob 저장).

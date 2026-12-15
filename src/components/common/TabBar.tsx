@@ -17,10 +17,16 @@ const TABS: { path: string; label: string; icon: LucideIcon }[] = [
   { path: '/more', label: '더보기', icon: Ellipsis },
 ]
 
-/** 위치(하단 고정)는 앱 셸이 정한다. */
+/**
+ * 위치(하단 고정)는 앱 셸이 정한다.
+ * 흰 면이라 스크롤로 아래를 지나는 흰 카드와 섞이지 않게 그림자 대신 1px 선을 두른다.
+ */
 export function TabBar() {
   return (
-    <nav aria-label="주 메뉴" className="rounded-lg bg-ink p-1 text-bg">
+    <nav
+      aria-label="주 메뉴"
+      className="rounded-lg border border-line bg-surface p-1 text-ink"
+    >
       <ul className="flex">
         {TABS.map(({ path, label, icon: Icon }) => (
           <li key={path} className="flex-1">
@@ -30,8 +36,8 @@ export function TabBar() {
               end={path === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-tap flex-col items-center justify-center gap-0.5 rounded-md py-1.5 text-caption whitespace-nowrap focus-visible:-outline-offset-3 focus-visible:outline-bg',
-                  isActive ? 'font-semibold' : 'opacity-60',
+                  'flex min-h-tap flex-col items-center justify-center gap-0.5 rounded-md py-1.5 text-caption whitespace-nowrap focus-visible:-outline-offset-3',
+                  isActive ? 'font-semibold' : 'text-ink-muted',
                 )
               }
             >
