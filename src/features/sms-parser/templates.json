@@ -1,0 +1,16 @@
+{
+  "$comment": "카드사·은행별 알아보는 말. 결제 문자의 형식이 바뀌면 코드가 아니라 이 파일을 고친다. accountHints는 내 결제수단 이름에서 찾을 말이다.",
+  "issuers": [
+    {
+      "name": "신한카드",
+      "keywords": ["신한카드", "신한체크"],
+      "accountHints": ["신한"]
+    },
+    { "name": "현대카드", "keywords": ["현대카드"], "accountHints": ["현대"] },
+    {
+      "name": "카카오뱅크",
+      "keywords": ["카카오뱅크"],
+      "accountHints": ["카카오"]
+    }
+  ]
+}
