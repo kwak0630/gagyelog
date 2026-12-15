@@ -27,11 +27,12 @@ function ToastList() {
       key={toast.id}
       toast={toast}
       swipeDirection={['down', 'up']}
-      className="rounded-button bg-ink text-bg shadow-fab data-ending-style:opacity-0 data-limited:hidden data-starting-style:opacity-0 motion-safe:transition-opacity"
+      className="rounded-button bg-toast text-toast-ink shadow-fab data-ending-style:opacity-0 data-limited:hidden data-starting-style:opacity-0 motion-safe:transition-opacity"
     >
-      <Toast.Content className="flex min-h-tap items-center justify-between gap-3 py-1 pr-1 pl-4">
+      {/* 높이는 2.5rem으로 얇게. 되돌리기 버튼은 -my-1로 터치 영역 44px을 지키면서 높이를 늘리지 않는다. */}
+      <Toast.Content className="flex min-h-10 items-center justify-between gap-3 py-0 pr-1 pl-4">
         <Toast.Title className="text-label" />
-        <Toast.Action className="min-h-tap shrink-0 rounded-button-inner px-3 text-label font-semibold underline focus-visible:-outline-offset-3 focus-visible:outline-bg" />
+        <Toast.Action className="-my-1 min-h-tap shrink-0 rounded-button-inner px-3 text-label font-semibold underline focus-visible:-outline-offset-3 focus-visible:outline-toast-ink" />
       </Toast.Content>
     </Toast.Root>
   ))

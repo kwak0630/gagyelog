@@ -74,6 +74,8 @@
   --color-primary-text: var(--primary-text);
   --color-focus: var(--focus);
   --color-focus-inner: var(--focus-inner);
+  --color-toast: var(--toast);
+  --color-toast-ink: var(--toast-ink);
   --color-swatch-border: var(--swatch-border);
   --color-swatch-border-selected: var(--swatch-border-selected);
   --color-expense: var(--expense);
