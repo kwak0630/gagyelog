@@ -47,6 +47,9 @@ it('오늘을 고른 채 열리고, 지난달 날짜를 눌러 그날 내역을 
 
   await userEvent.click(screen.getByRole('button', { name: '3일에 내역 추가' }))
   const sheet = within(await screen.findByRole('dialog', { name: '직접 입력' }))
+  await userEvent.click(
+    await sheet.findByRole('button', { name: '금액 키패드 열기' }),
+  )
   await userEvent.click(await sheet.findByRole('button', { name: '7' }))
   await userEvent.click(sheet.getByRole('button', { name: '저장' }))
   await waitFor(async () =>

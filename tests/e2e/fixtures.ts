@@ -17,7 +17,7 @@ export const test = base.extend({
   },
 })
 
-/** + 버튼으로 지출을 적는다. 금액은 키패드로 누른다. */
+/** + 버튼으로 지출을 적는다. 금액을 눌러 키패드를 열고 누른다. */
 export async function addExpense(
   page: Page,
   {
@@ -28,6 +28,7 @@ export async function addExpense(
 ) {
   await page.getByRole('button', { name: /내역 추가$/ }).click()
   const sheet = page.getByRole('dialog', { name: '직접 입력' })
+  await sheet.getByRole('button', { name: '금액 키패드 열기' }).click()
   for (const key of amount)
     await sheet.getByRole('button', { name: key, exact: true }).click()
   await sheet.getByRole('textbox', { name: '내용' }).fill(content)

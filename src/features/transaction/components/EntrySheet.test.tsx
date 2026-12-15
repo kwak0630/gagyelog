@@ -36,6 +36,11 @@ async function openSheet() {
   )
   const sheet = await screen.findByRole('dialog', { name: '직접 입력' })
   await within(sheet).findByRole('button', { name: '저장' })
+  // 키패드는 처음엔 숨어 있고, 금액을 누르면 올라온다.
+  expect(within(sheet).queryByRole('group', { name: '금액 키패드' })).toBeNull()
+  await userEvent.click(
+    within(sheet).getByRole('button', { name: '금액 키패드 열기' }),
+  )
   return within(sheet)
 }
 

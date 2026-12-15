@@ -71,8 +71,8 @@ export function EntryForm({
   const [error, setError] = useState('')
   const [isSaving, setSaving] = useState(false)
   const [isResumed, setResumed] = useState(Boolean(freshDraft))
-  // 키패드는 저장 버튼 위에 붙여 스크롤 없이 누른다. 새 내역은 열어 두고, 고칠 때는 닫아 둔다.
-  const [isKeypadOpen, setKeypadOpen] = useState(target.type === 'new')
+  // 키패드는 처음엔 숨겨 두고, 금액을 누르면 저장 버튼 위에 올라온다(사용자 결정).
+  const [isKeypadOpen, setKeypadOpen] = useState(false)
 
   // 새 내역을 저장하지 않고 닫으면 남겨 둔다. 저장하면 비운다.
   const latest = useRef(draft)
