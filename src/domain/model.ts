@@ -207,7 +207,6 @@ export const POINT_COLORS = [
   'mustard',
   'cobalt',
   'indigo',
-  'teal',
   'sage',
   'terracotta',
   'coral',

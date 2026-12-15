@@ -18,7 +18,6 @@ const POINT_LABELS: Record<PointColor, string> = {
   mustard: '머스터드',
   cobalt: '코발트',
   indigo: '인디고',
-  teal: '틸',
   sage: '세이지',
   terracotta: '테라코타',
   coral: '코랄',
@@ -48,7 +47,7 @@ export function AppearanceControls() {
     <div className="space-y-6">
       <Group legend="테마">
         {(name) => (
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid max-w-64 grid-cols-3 gap-3">
             {THEME_MODES.map((theme) => (
               <label key={theme} className="group cursor-pointer text-center">
                 <input
@@ -70,11 +69,11 @@ export function AppearanceControls() {
 
       <Group legend="포인트 색">
         {(name) => (
-          <div className="grid grid-cols-4 justify-items-center gap-y-2">
+          <div className="flex justify-between gap-1">
             {POINT_COLORS.map((pointColor) => (
               <label
                 key={pointColor}
-                className="group grid size-12 cursor-pointer place-items-center rounded-full has-focus-visible:focus-ring"
+                className="group grid min-h-tap max-w-11 flex-1 cursor-pointer place-items-center rounded-full has-focus-visible:focus-ring"
               >
                 {/* 이름은 스크린 리더만 읽고 화면에는 색 동그라미만 보인다. */}
                 <input
@@ -88,7 +87,7 @@ export function AppearanceControls() {
                 {/* 고른 색은 테두리를 진하게 해 색과 상관없이 알아볼 수 있게 한다. */}
                 <span
                   aria-hidden
-                  className="size-11 rounded-full border-2 border-line group-has-checked:border-3 group-has-checked:border-ink"
+                  className="aspect-square w-full rounded-full border-2 border-line group-has-checked:border-ink-muted"
                   style={{ background: `var(--pt-${pointColor})` }}
                 />
               </label>
@@ -123,9 +122,6 @@ export function AppearanceControls() {
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-center text-label text-ink-muted">
-              {SCALE_LABELS[appearance.fontScale]}
-            </p>
           </>
         )}
       </Group>
@@ -154,7 +150,7 @@ function ThemePreview({ theme }: { theme: ThemeMode }) {
   return (
     <span
       aria-hidden
-      className="relative block aspect-4/3 overflow-hidden rounded-lg border-2 border-line group-has-checked:border-3 group-has-checked:border-ink group-has-focus-visible:focus-ring"
+      className="relative block aspect-4/3 w-full overflow-hidden rounded-md border-2 border-line group-has-checked:border-ink-muted group-has-focus-visible:focus-ring"
     >
       {theme === 'system' ? (
         <>
@@ -173,7 +169,7 @@ function ThemePreview({ theme }: { theme: ThemeMode }) {
 function MiniScreen({ tone }: { tone: 'light' | 'dark' }) {
   return (
     <span
-      className="flex size-full flex-col gap-1.5 p-2"
+      className="flex size-full flex-col gap-1 p-1.5"
       style={{ background: `var(--preview-${tone}-bg)` }}
     >
       <span className="h-1/3 rounded-sm bg-primary" />

@@ -23,7 +23,7 @@ const SYMBOL = `
 const tokens = readFileSync(join(root, 'src/styles/tokens.css'), 'utf8')
 // 파일의 앞쪽이 라이트 값이다.
 const presets = [...tokens.split('.dark')[0].matchAll(/--pt-(\w+): (#\w{6})/g)]
-if (presets.length !== 8) throw new Error('포인트 색 8개를 찾지 못했습니다.')
+if (presets.length !== 7) throw new Error('포인트 색 7개를 찾지 못했습니다.')
 
 const svg = (background, ink, radius = 0) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${radius}" fill="${background}"/><g fill="${ink}">${SYMBOL}\n</g></svg>\n`

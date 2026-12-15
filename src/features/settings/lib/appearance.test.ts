@@ -48,12 +48,12 @@ describe('parseAppearance', () => {
 it('저장한 설정을 다시 읽는다', () => {
   const appearance = {
     theme: 'dark',
-    pointColor: 'teal',
+    pointColor: 'sage',
     fontScale: 'xl',
   } as const
   saveAppearance(appearance)
   expect(loadAppearance()).toEqual(appearance)
-  expect(rootState()).toEqual({ dark: true, pt: 'teal', size: 'xl' })
+  expect(rootState()).toEqual({ dark: true, pt: 'sage', size: 'xl' })
 })
 
 it.each([true, false])('시스템 테마는 OS 설정(다크 %s)을 따른다', (dark) => {

@@ -32,7 +32,7 @@ function parse(text: string) {
 
 it('내보낸 파일로 다른 장부를 그대로 되살리고, 되돌릴 수 있다', async () => {
   await replaceWithSampleData(toDateString(new Date()))
-  useSettingsStore.getState().updateAppearance({ pointColor: 'teal' })
+  useSettingsStore.getState().updateAppearance({ pointColor: 'sage' })
   const before = await createBackup()
   const text = JSON.stringify(before)
 

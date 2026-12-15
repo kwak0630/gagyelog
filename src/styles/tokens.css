@@ -19,7 +19,6 @@
   --pt-mustard: #f6d27a;
   --pt-cobalt: #3158f5;
   --pt-indigo: #5b4fe0;
-  --pt-teal: #0e7676;
   --pt-sage: #477555;
   --pt-terracotta: #b84a22;
   --pt-coral: #c4374d;
@@ -77,7 +76,6 @@
   --pt-mustard: #f2c45a;
   --pt-cobalt: #8aa2ff;
   --pt-indigo: #a49bff;
-  --pt-teal: #4fd1cf;
   --pt-sage: #8dc29c;
   --pt-terracotta: #f08e68;
   --pt-coral: #ff8e9c;
@@ -115,12 +113,6 @@ html[data-pt='indigo'] {
   --primary-ink: #ffffff;
   --primary-text: var(--pt-indigo);
   --focus: var(--pt-indigo);
-}
-html[data-pt='teal'] {
-  --primary: var(--pt-teal);
-  --primary-ink: #ffffff;
-  --primary-text: var(--pt-teal);
-  --focus: var(--pt-teal);
 }
 html[data-pt='sage'] {
   --primary: var(--pt-sage);

@@ -118,14 +118,13 @@ tests/e2e/             # Playwright
 | `warning` | #8b5a00 | #f2c45a | 예산 80% 초과 등 |
 | `success` | #147d3a | #5fd38a | 예산 안쪽, 목표 달성 |
 
-**포인트 프리셋 8색** (자유 컬러 피커 없음 — 대비 보장 불가)
+**포인트 프리셋 7색** (2026-12-15 사용자 요청으로 teal 제외) (자유 컬러 피커 없음 — 대비 보장 불가)
 
 | 프리셋 | light | dark | primary-ink(light) |
 | --- | --- | --- | --- |
 | mustard (기본) | #F6D27A | #F2C45A | #14151a (검정) |
 | cobalt | #3158F5 | #8AA2FF | #fff |
 | indigo | #5B4FE0 | #A49BFF | #fff |
-| teal | #0E7676 | #4FD1CF | #fff |
 | sage | #477555 | #8DC29C | #fff |
 | terracotta | #B84A22 | #F08E68 | #fff |
 | coral | #C4374D | #FF8E9C | #fff |
@@ -138,8 +137,8 @@ tests/e2e/             # Playwright
 적용 방식:
 ```css
 /* styles/tokens.css — :root(light) / .dark 에 위 값을 --bg, --surface … 로 선언 */
-html[data-pt="teal"]      { --primary: var(--pt-teal); --primary-ink:#fff; --primary-text: var(--pt-teal); --focus: var(--pt-teal); }
-html.dark[data-pt="teal"] { --primary-ink:#0d0e12; }
+html[data-pt="sage"]      { --primary: var(--pt-sage); --primary-ink:#fff; --primary-text: var(--pt-sage); --focus: var(--pt-sage); }
+html.dark[data-pt="sage"] { --primary-ink:#0d0e12; }
 ```
 - shadcn/ui 변수 연결: `--primary`→`primary`, `--primary-foreground`→`primary-ink`, `--ring`→`focus`, `--background`→`bg`, `--card`→`surface`, `--muted`→`surface-muted`, `--border`→`line`, `--foreground`→`ink`, `--muted-foreground`→`ink-muted`, `--destructive`→`expense`.
 - 다크모드는 `시스템 / 라이트 / 다크` 3단. `index.html` `<head>` 인라인 스크립트로 첫 페인트 전에 `html.dark`, `data-pt`, `data-size`를 건다(깜빡임 방지). `theme-color` 메타도 포인트 색으로 갱신.
@@ -248,7 +247,7 @@ Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'
 - 통계: 분류별 도넛, 월별 추이, 드릴다운, 평균 차트 / 달력: 월간 + 합계 바 + 예정 거래
 - 자산: 요약(자산·부채·순자산), 그룹, 계좌 상세, 잔액 보정, 카드 결제 예정액
 - 백업: JSON(.gagyelog) 내보내기/복원(스키마 버전), CSV/엑셀 내보내기, 자동 로컬 스냅샷, 휴지통
-- 설정: 다크모드, 포인트 색 8종, 글자 크기 5단계, 프로필 이미지, 월 시작일·주 시작 요일
+- 설정: 다크모드, 포인트 색 7종, 글자 크기 5단계, 프로필 이미지, 월 시작일·주 시작 요일
 - 제외(나중): 계좌 연동, 동기화·로그인, 할부, 알림 푸시, AI 파싱, PC 전용 레이아웃
 
 ## 9. 작업 순서
@@ -256,7 +255,7 @@ Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'
 각 단계 끝에 동작 확인 → 커밋. 한 번에 한 단계씩, 다음 단계로 가기 전에 사용자에게 결과를 보고한다.
 
 1. **프로젝트 세팅**: Vite React TS, pnpm, ESLint/Prettier, Vitest, 경로 별칭 `@/`, Tailwind v4, shadcn/ui init, 폰트.
-2. **토큰 세팅**: `styles/tokens.css`(light/dark/프리셋 8색/글자 크기 5단계) → Tailwind `@theme` 연결 → shadcn 변수 매핑 → `<head>` 초기화 스크립트. 토큰 확인용 `/dev/tokens` 페이지.
+2. **토큰 세팅**: `styles/tokens.css`(light/dark/프리셋 7색/글자 크기 5단계) → Tailwind `@theme` 연결 → shadcn 변수 매핑 → `<head>` 초기화 스크립트. 토큰 확인용 `/dev/tokens` 페이지.
 3. **공통 컴포넌트**: AmountText(부호·색·tabular·"원"), SummaryCard, TransactionRow, TabBar, Fab, Button, Avatar, BottomSheet, SegmentedControl. 각각 light/dark × 5단계 글자 크기 확인.
 4. **앱 셸·라우팅**: 탭 5개 라우트, AppLayout, safe-area, 설정 스토어.
 5. **DB·도메인**: Dexie 스키마, 시드 데이터(분류·계좌 프리셋), `domain/` 계산 함수 + 단위 테스트(잔액, 예산 페이스, 월 시작일 기간, 반복 → 예정 거래, 환율 환산).
@@ -286,6 +285,6 @@ Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'
 
 ## 11. 아직 정해지지 않은 것 (임의로 정하지 말고 물어볼 것)
 
-- 앱 아이콘 심볼 모양(구조는 "포인트 색 배경 + 고정 심볼" 8색 변형 세트로 확정). 그 전까지는 임시 아이콘.
+- 앱 아이콘 심볼 모양(구조는 "포인트 색 배경 + 고정 심볼" 7색 변형 세트로 확정). 그 전까지는 임시 아이콘.
 - 일러스트·빈 화면 그림, 달력·차트·키패드 세부 디자인(시안 기준으로 만들되 결과를 보고).
 - 배포처(Vercel/Netlify 등).
