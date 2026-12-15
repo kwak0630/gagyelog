@@ -1,11 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Avatar } from '@/components/common/Avatar'
 import { CheckField, Field } from '@/components/common/FormField'
-import { SwatchGroup } from '@/components/common/SwatchGroup'
 import { db } from '@/db/db'
 import { PROFILE_ID } from '@/db/seed'
-import { POINT_COLORS } from '@/domain/model'
-import { POINT_COLOR_LABELS } from '@/lib/pointColorLabels'
 import type { LookDraft } from '../lib/look'
 
 interface LookFieldsProps {
@@ -13,7 +10,7 @@ interface LookFieldsProps {
   onChange: (value: LookDraft) => void
 }
 
-/** 친구에게 보일 내 모습: 닉네임 · 대표 색 · 프로필 사진 */
+/** 친구에게 보일 내 모습: 닉네임 · 프로필 사진 */
 export function LookFields({ value, onChange }: LookFieldsProps) {
   const photo = useLiveQuery(
     async () => (await db.profiles.get(PROFILE_ID))?.avatar ?? null,
@@ -40,16 +37,6 @@ export function LookFields({ value, onChange }: LookFieldsProps) {
           />
         </Field>
       </div>
-      <SwatchGroup
-        legend="내 대표 색"
-        options={POINT_COLORS.map((color) => ({
-          value: color,
-          label: POINT_COLOR_LABELS[color],
-          color: `var(--pt-${color})`,
-        }))}
-        value={value.color}
-        onChange={(color) => onChange({ ...value, color })}
-      />
       {photo ? (
         <div>
           <CheckField

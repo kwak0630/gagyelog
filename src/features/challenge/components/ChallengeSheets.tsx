@@ -184,7 +184,7 @@ interface EditLookSheetProps extends SheetProps {
   me: ChallengeMember
 }
 
-/** 참여한 뒤 내 닉네임·대표 색·사진 바꾸기 */
+/** 참여한 뒤 내 닉네임·사진 바꾸기 */
 export function EditLookSheet({
   open,
   onOpenChange,
@@ -194,7 +194,6 @@ export function EditLookSheet({
   const [draft, setDraft] = useState<LookDraft>()
   const look = draft ?? {
     nickname: me.nickname,
-    color: me.color,
     sharePhoto: me.avatar !== null,
   }
   const { error, setError, isBusy, submit } = useSubmit(() => {

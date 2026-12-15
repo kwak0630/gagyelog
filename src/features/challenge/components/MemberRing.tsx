@@ -11,7 +11,7 @@ interface MemberRingProps {
   size?: number
 }
 
-/** 사람의 대표 색 링 안에 프로필(사진 또는 이니셜)을 둔다. */
+/** 상태 색 링 안에 프로필(사진 또는 이니셜)을 둔다. */
 export function MemberRing({
   member,
   progress,
@@ -19,12 +19,7 @@ export function MemberRing({
   size = 3.5,
 }: MemberRingProps) {
   return (
-    <ProgressRing
-      progress={progress}
-      color={member.color}
-      size={size}
-      label={label}
-    >
+    <ProgressRing progress={progress} size={size} label={label}>
       {/* 링의 이름표가 이미 사람을 읽어 주므로 사진은 읽지 않는다. */}
       <span aria-hidden className="grid size-[72%] place-items-center">
         <Avatar

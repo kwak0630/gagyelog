@@ -21,9 +21,7 @@ create table public.challenge_members (
   progress integer not null default 0 check (progress between 0 and 100000),
   -- [{ "name": "식비", "icon": "utensils", "color": "cat-1", "share": 550 }] share는 ‰
   categories jsonb not null default '[]'::jsonb check (jsonb_typeof(categories) = 'array'),
-  -- 대표 색(포인트 색 7종)과 프로필 사진(공유를 고른 사람만, 작은 JPEG data URL)
-  color text not null default 'mustard'
-    check (color in ('mustard', 'cobalt', 'indigo', 'sage', 'terracotta', 'coral', 'charcoal')),
+  -- 프로필 사진(공유를 고른 사람만, 작은 JPEG data URL)
   avatar text
     check (avatar is null or (avatar like 'data:image/jpeg;base64,%' and length(avatar) <= 40000)),
   updated_at timestamptz not null default now(),
@@ -37,7 +35,7 @@ revoke all on public.challenges, public.challenge_members from anon, authenticat
 grant select on public.challenges to authenticated;
 grant select, delete on public.challenge_members to authenticated;
 -- 고칠 수 있는 칸만 연다(다른 챌린지로 옮기거나 user_id를 바꾸지 못하게).
-grant update (nickname, progress, categories, updated_at, color, avatar)
+grant update (nickname, progress, categories, updated_at, avatar)
   on public.challenge_members to authenticated;
 
 alter table public.challenges enable row level security;

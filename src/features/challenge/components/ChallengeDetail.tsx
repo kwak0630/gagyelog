@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Palette, Share } from 'lucide-react'
+import { Pencil, Share } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ProgressRing } from '@/components/common/ProgressRing'
@@ -25,6 +25,7 @@ import { CHALLENGES_KEY, useChallenges } from '../lib/useChallenges'
 import { CategoryShareBar } from './CategoryShareBar'
 import { EditLookSheet } from './ChallengeSheets'
 import { MemberRing } from './MemberRing'
+import { StatusBadge } from './StatusBadge'
 
 export function ChallengeDetail({ id }: { id: string }) {
   const { data, isPending, error, userId } = useChallenges()
@@ -128,7 +129,6 @@ function Detail({
           progress={progress}
           size={7.5}
           thickness={0.1}
-          color={me?.color}
           label={`내 진행 ${Math.round(progress / 10)}%`}
         />
         <div>
@@ -167,24 +167,24 @@ function Detail({
                     label={`${name} ${Math.round(value / 10)}%`}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{name}</p>
-                    <p className="text-caption text-ink-muted">
-                      <span className="font-semibold text-ink tabular-nums">
-                        {Math.round(value / 10)}%
-                      </span>{' '}
-                      · {describeProgress(value, ended)}
+                    <p className="flex items-center gap-1">
+                      <span className="truncate font-semibold">{name}</span>
+                      {isMe && !ended && (
+                        <button
+                          type="button"
+                          aria-label="내 닉네임·사진 바꾸기"
+                          className="grid size-tap shrink-0 place-items-center rounded-full text-ink-muted focus-visible:focus-ring"
+                          onClick={() => setEditing(true)}
+                        >
+                          <Pencil aria-hidden className="size-4" />
+                        </button>
+                      )}
+                    </p>
+                    <p className="text-caption text-ink-muted tabular-nums">
+                      {Math.round(value / 10)}% 썼어요
                     </p>
                   </div>
-                  {isMe && !ended && (
-                    <Button
-                      variant="ghost"
-                      className="shrink-0 px-2"
-                      onClick={() => setEditing(true)}
-                    >
-                      <Palette aria-hidden />
-                      바꾸기
-                    </Button>
-                  )}
+                  <StatusBadge progress={value} isEnded={ended} />
                 </div>
                 <CategoryShareBar
                   categories={
