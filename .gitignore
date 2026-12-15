@@ -35,3 +35,6 @@ dist-ssr
 
 # 편집기 로컬 히스토리(자동 생성)
 .history/
+
+# 개인 메모(비밀번호 등). Claude Code가 읽지만 커밋하지 않는다
+CLAUDE.local.md

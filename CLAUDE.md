@@ -1,5 +1,3 @@
-supabase PW : rhkrtoffl11!!
-
 # CLAUDE.md — 가계log (gagyelog)
 
 > 이 파일은 Claude Code가 이 저장소에서 작업할 때 따르는 규칙이다. 설계·디자인 결정은 아래에 값까지 직접 적어 두었으니 링크를 열 수 없어도 이 파일만으로 작업할 수 있다.
