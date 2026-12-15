@@ -22,7 +22,7 @@ supabase PW : rhkrtoffl11!!
 
 - 플랫폼: 반응형 웹 + PWA. **모바일(아이폰) 위주.** PC 전용 화면은 지금은 만들지 않는다(2026-12-15 사용자 결정, 18단계 보류). 코드는 모바일 우선 반응형으로 짜서 PC에서 깨지지만 않게 둔다.
 - 로컬 우선: 로그인·서버 없이 완결(IndexedDB). 동기화(Supabase)는 v1.1. 단, 데이터 모델에 동기화 메타 필드는 처음부터 넣는다.
-- 예외(2026-12-15 사용자 결정): **친구 챌린지만 Supabase**를 쓴다. 익명 로그인(닉네임+초대 코드), 서버에는 쓴 비율(‰)과 분류 비율, 닉네임·프로필 사진(고른 사람만, 96px JPEG)만 올리고 금액·가게·내역은 올리지 않는다. 스키마를 바꾸면 `supabase/migrations/`에 번호 순 파일을 더하고 `schema.sql`도 맞춘다. 스키마·권한은 `supabase/schema.sql`, 키는 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`(없으면 기능이 숨는다). 라이브러리는 처음 쓸 때 동적 import.
+- 예외(2026-12-15 사용자 결정): **친구 챌린지만 Supabase**를 쓴다. 익명 로그인(닉네임+초대 코드), 서버에는 쓴 비율(‰)과 분류 비율, 닉네임·프로필 사진(더보기 → 프로필 사진을 96px JPEG로 줄여 자동으로 올리고, 바꾸거나 지우면 따라감)만 올리고 금액·가게·내역은 올리지 않는다. 스키마를 바꾸면 `supabase/migrations/`에 번호 순 파일을 더하고 `schema.sql`도 맞춘다. 스키마·권한은 `supabase/schema.sql`, 키는 `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY`(없으면 기능이 숨는다). 라이브러리는 처음 쓸 때 동적 import.
 - 계좌(은행) 자동 연동은 MVP 제외. v1.1에 엑셀/CSV 파일 가져오기로 대체.
 - 금액은 **정수(원)** 저장. 잔액·예산 진행률·챌린지 진행률은 저장하지 않고 계산한다.
 - 저장된 원화 금액은 환율이 바뀌어도 **자동으로 바꾸지 않는다**(장부 신뢰).
@@ -57,7 +57,13 @@ pnpm format         # Prettier
 pnpm test           # Vitest (watch 아님: vitest run)
 pnpm test:e2e       # Playwright
 pnpm dlx shadcn@latest add <component>   # shadcn 컴포넌트 추가
+
+# 배포(Vercel, https://gagyelog.vercel.app) — 사용자가 요청할 때만
+pnpm dlx vercel build --prod --yes && pnpm dlx vercel deploy --prebuilt --prod --yes
 ```
+- 운영 환경 변수: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`(publishable 키, 공개돼도 되는 값). 로컬은 `.env.local`(git 제외), 예시는 `.env.example`.
+- 테스트(Vitest)와 E2E 빌드는 서버 키를 비워 실제 Supabase에 닿지 않는다(`vite.config.ts`, `playwright.config.ts`).
+- Supabase 스키마 변경은 사용자가 SQL Editor에서 실행한다(DB 직접 접속은 하지 않는다). 새 프로젝트는 `supabase/schema.sql`, 기존 프로젝트는 `supabase/migrations/`의 번호 순 파일.
 
 작업을 끝내기 전에 `pnpm lint && pnpm test && pnpm build`가 통과해야 한다. 실패하면 실패한 것만 고쳐서 다시 돌린다.
 
@@ -66,7 +72,7 @@ pnpm dlx shadcn@latest add <component>   # shadcn 컴포넌트 추가
 ```
 src/
   app/                 # 앱 셸: router.tsx, providers.tsx, AppLayout(탭바·FAB)
-  pages/               # 라우트 단위 화면 (home, ledger, stats, assets, more, onboarding)
+  pages/               # 라우트 단위 화면 (home, ledger, stats, assets, more, challenges, onboarding)
   features/            # 도메인별 기능 묶음
     transaction/       #   components/ hooks/ lib/ (입력 시트, 내역 목록, 키패드)
     budget/
@@ -77,6 +83,8 @@ src/
     recurring/         #   반복 거래 → 예정 거래 계산
     sms-parser/        #   문자 파싱(순수 함수 + 템플릿 JSON)
     settings/          #   테마·포인트 색·글자 크기
+    lock/              #   앱 잠금(비밀번호·Face ID)
+    challenge/         #   친구 챌린지(Supabase는 lib/challengeApi.ts 한 곳에서만)
   components/
     ui/                # shadcn/ui 생성 코드 (직접 커스텀 허용)
     common/            # SummaryCard, TransactionRow, TabBar, Fab, Avatar, AmountText, BottomSheet …
@@ -189,6 +197,9 @@ html.dark[data-pt="sage"] { --primary-ink:#0d0e12; }
 - **FAB**: 3.5rem 원, `primary` / `primary-ink`, 그림자 없음. 어느 탭에서든 입력 바텀시트를 연다.
 - **Button**: min-height 3rem, radius-md, 600. variant: primary(primary 면) · secondary(surface-muted) · ghost(primary-text 글자) · danger(expense 글자 + line 테두리). disabled opacity .4.
 - **Avatar**: 기본 2.5rem(sm 1.75 / lg 4.5rem), 원형. 사진이면 테두리 없이(사용자 요청으로 링 제거), 없으면 primary 면에 이니셜, 미설정은 점선. **프로필 이미지 업로드**(정사각 크롭·압축 후 IndexedDB Blob 저장).
+- **ProgressRing**: 애플워치 활동 링처럼 목표 대비 쓴 비율. 색은 상태: 80% 미만 `success`(여유!), 80~100% `warning`(양호!), 100% 넘음 `expense`(위험!). 끝난 챌린지는 성공!/아쉬워요. 색만으로 알리지 않도록 상태 글자를 함께 둔다(사용자 요청으로 사람별 대표 색은 쓰지 않음).
+  - 홈 챌린지 카드: 링(굵기 8%) 안에 프로필 사진, 아래 이름·%.
+  - 챌린지 자세히의 사람 줄: 왼쪽 프로필 사진(링 없음) · 닉네임 + "82% 썼어요" · 오른쪽 상태 링 안에 상태 글자(아이콘 없음). 내 줄은 연필 버튼으로 닉네임 바꾸기.
 - 포커스: `focus-ring` 유틸리티 = `outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-inner)`. 직접 그리는 곳은 `has-focus-visible:focus-ring`.
 
 ### 화면 시안 요약 (390×844 기준)
@@ -252,6 +263,7 @@ Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'
 - 백업: JSON(.gagyelog) 내보내기/복원(스키마 버전), CSV/엑셀 내보내기, 자동 로컬 스냅샷, 휴지통
 - 설정: 다크모드, 포인트 색 7종, 글자 크기 5단계, 프로필 이미지, 월 시작일·주 시작 요일
 - 앱 잠금(2026-12-15 추가): 비밀번호 4자리 + Face ID(패스키, 서버 검증 없음). 앱을 열 때와 1분 넘게 나갔다 오면 잠그고, 나가는 순간 화면을 가린다. 설정은 localStorage(`gagyelog:lock`), 백업 제외. 데이터 암호화는 아니다.
+- 친구 챌린지(2026-12-15 추가): 목표 금액·기간(이번 주/다음 주/이번 달)·이름(기본 "만원의 행복")으로 만들고 초대 코드 6자리로 참여(10명까지). 서버 규칙은 2절. 진행 중이면 홈 카드 + 탭바 챌린지 탭. 진행률은 내 장부가 바뀌면 자동으로 올리고 친구 화면은 실시간으로 바뀐다. 내 남은 돈·하루 권장 금액은 내 화면에만.
 - 제외(나중): 계좌 연동, 동기화·로그인, 할부, 알림 푸시, AI 파싱, PC 전용 레이아웃
 
 ## 9. 작업 순서
@@ -272,6 +284,7 @@ Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'
 12. (맨 마지막으로 미룸) 은행·카드 내역 가져오기 → 13. PWA(manifest, 아이콘, 오프라인, `navigator.storage.persist()`) → 14. Playwright 핵심 흐름
 15. UI 다듬기: 기능을 다 넣은 뒤 모아 둔 화면 문제와 실제 아이폰에서 써 보며 나온 불편을 고친다. (계속 진행하면서 틈틈이)
 16. **(진행 중)** 은행·카드 내역 가져오기(원래 12단계): 아이폰은 어떤 앱도 다른 앱 알림을 읽을 수 없다. 2026-12-15 사용자 결정으로 **카드사 결제 문자 알림 + 아이폰 단축어 자동화(문자를 클립보드에 쌓음) → `/more/messages`에서 붙여넣기**로 한다. 해석기는 `features/sms-parser`(형식은 `templates.json`). 사용자가 아직 문자 알림을 신청하지 않아 테스트 문자는 형식을 본뜬 예시다. 실제 문자를 받으면 테스트를 실제 문자로 바꾼다. 카카오뱅크처럼 문자가 없는 곳은 거래내역 파일 가져오기로 보완(라이브러리는 그때 묻기).
+- 16단계 중에 사용자 요청으로 앱 잠금(8절)과 친구 챌린지(8절)를 먼저 넣었다(둘 다 2026-12-15 배포).
 17. 주식: 투자 계좌 안에 종목·수량·산 가격 → 수익·손실. 실시간 시세는 증권사 Open API + 키를 숨기는 서버 함수가 필요해(로컬 우선 원칙을 벗어남) 시작할 때 사용자와 정한다.
 18. (보류) PC 레이아웃: 1024px 이상 좌측 사이드바, 달력 2단, 표형 목록 인라인 편집, 단축키(N, /, ←→). 모바일 위주라 지금은 하지 않는다.
 
@@ -292,4 +305,3 @@ Appearance   { theme: 'system'|'light'|'dark', pointColor, fontScale: 'xs'|'s'|'
 
 - 앱 아이콘 심볼 모양(구조는 "포인트 색 배경 + 고정 심볼" 7색 변형 세트로 확정). 그 전까지는 임시 아이콘.
 - 일러스트·빈 화면 그림, 달력·차트·키패드 세부 디자인(시안 기준으로 만들되 결과를 보고).
-- 배포처(Vercel/Netlify 등).
