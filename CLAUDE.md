@@ -131,7 +131,7 @@ tests/e2e/             # Playwright
 | charcoal | #45494F | #C4C7CC | #fff |
 
 - 머스터드 이외 프리셋은 `primary-text`·`focus`도 그 프리셋 색으로 바꾼다. 다크에서는 `primary-ink`를 #0d0e12로.
-- 머스터드 위 글자는 검정. 흰 바탕 위 머스터드 버튼·FAB는 `shadow-fab`으로 윤곽을 준다.
+- 머스터드 위 글자는 검정. 버튼·FAB에는 그림자를 쓰지 않는다(사용자 요청).
 - 카테고리 차트 색 `cat-1~8` (light/dark): #3158F5/#8AA2FF(식비), #E0603A/#F08E68(교통), #16A34A/#5FD38A(생활), #D49A1A/#F2C45A(문화), #9B51E0/#C49BFF(쇼핑), #0E9AA7/#4FD1CF(의료), #E5566A/#FF8E9C(구독), #A3A8B4/#6B7280(기타, 구독과 밝기를 달리해 색약 구분). **차트 전용, 글자색 금지.** 색만으로 구분하지 않도록 아이콘·라벨을 함께 표시.
 
 적용 방식:
@@ -183,7 +183,7 @@ html.dark[data-pt="sage"] { --primary-ink:#0d0e12; }
   - 외화 거래: 보조 줄에 "USD 13.49", 예상 상태면 "예상" 배지.
   - 예정 거래: 점선/연한 처리.
 - **TabBar**: 하단 플로팅 잉크 바(bg `ink`, 글자 `bg`, radius-xl, 좌우 margin space-3). 탭 5개 **홈 · 가계부 · 통계 · 자산 · 더보기**. 비활성 opacity .6, 활성 `aria-current="page"` + 600. 아이콘 1.375rem.
-- **FAB**: 3.5rem 원, `primary` / `primary-ink`, shadow-fab. 어느 탭에서든 입력 바텀시트를 연다.
+- **FAB**: 3.5rem 원, `primary` / `primary-ink`, 그림자 없음. 어느 탭에서든 입력 바텀시트를 연다.
 - **Button**: min-height 3rem, radius-md, 600. variant: primary(primary 면) · secondary(surface-muted) · ghost(primary-text 글자) · danger(expense 글자 + line 테두리). disabled opacity .4.
 - **Avatar**: 기본 2.5rem(sm 1.75 / lg 4.5rem), 원형. 사진이면 테두리 없이(사용자 요청으로 링 제거), 없으면 primary 면에 이니셜, 미설정은 점선. **프로필 이미지 업로드**(정사각 크롭·압축 후 IndexedDB Blob 저장).
 - 포커스: `focus-ring` 유틸리티 = `outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-inner)`. 직접 그리는 곳은 `has-focus-visible:focus-ring`.

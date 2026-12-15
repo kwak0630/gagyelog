@@ -86,7 +86,7 @@ export function AppearanceControls() {
               {FONT_SCALES.map((fontScale) => (
                 <label
                   key={fontScale}
-                  className="flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-full font-semibold text-ink-muted has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:focus-ring motion-safe:transition-colors"
+                  className="flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-full font-semibold text-ink-muted has-checked:bg-surface has-checked:text-ink has-focus-visible:focus-ring motion-safe:transition-colors"
                 >
                   <input
                     type="radio"

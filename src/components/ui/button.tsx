@@ -8,9 +8,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // 밝은 머스터드는 흰 바탕에서 윤곽이 약해 그림자를 더한다.
-        primary:
-          "bg-primary text-primary-ink [html[data-pt='mustard']:not(.dark)_&]:shadow-fab",
+        // 버튼에는 그림자를 쓰지 않는다(사용자 요청).
+        primary: 'bg-primary text-primary-ink',
         secondary: 'bg-surface-muted text-ink',
         ghost: 'text-primary-text hover:bg-surface-muted',
         danger: 'border border-line text-expense hover:bg-surface-muted',

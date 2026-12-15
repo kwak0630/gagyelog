@@ -16,7 +16,7 @@ export function Fab({ label = '내역 추가', isHidden, onClick }: FabProps) {
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'grid size-14 min-h-tap min-w-tap place-items-center rounded-full bg-primary text-primary-ink shadow-fab hover:brightness-95 active:brightness-90 motion-safe:transition-[translate,opacity] motion-safe:duration-200',
+        'grid size-14 min-h-tap min-w-tap place-items-center rounded-full bg-primary text-primary-ink hover:brightness-95 active:brightness-90 motion-safe:transition-[translate,opacity] motion-safe:duration-200',
         isHidden &&
           'pointer-events-none translate-y-6 opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100',
       )}
