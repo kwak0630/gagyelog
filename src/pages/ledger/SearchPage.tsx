@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { X } from 'lucide-react'
+import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
 import { db } from '@/db/db'
@@ -19,6 +20,7 @@ const DAYS_PER_PAGE = 30
 export function SearchPage() {
   const today = useToday()
   const [query, setQuery] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
   const [limit, setLimit] = useState(DAYS_PER_PAGE)
   // 내역이 많아도 글자 입력이 밀리지 않게 한다.
   const deferredQuery = useDeferredValue(query)
@@ -42,20 +44,38 @@ export function SearchPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="내역 찾기" backTo="/ledger" />
-      <input
-        type="search"
-        aria-label="찾을 말"
-        autoFocus
-        autoComplete="off"
-        enterKeyHint="search"
-        placeholder="내용, 분류, 금액, #태그"
-        className="h-button w-full rounded-button bg-surface px-4 text-body placeholder:text-ink-muted focus-visible:focus-ring-input"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value)
-          setLimit(DAYS_PER_PAGE)
-        }}
-      />
+      {/* 브라우저 기본 지우기 버튼은 모양이 제각각이라 숨기고 시트 닫기 버튼과 같은 X를 둔다. */}
+      <div className="relative">
+        <input
+          ref={inputRef}
+          type="search"
+          aria-label="찾을 말"
+          autoFocus
+          autoComplete="off"
+          enterKeyHint="search"
+          placeholder="내용, 분류, 금액, #태그"
+          className="h-button w-full rounded-button bg-surface pr-12 pl-4 text-body placeholder:text-ink-muted focus-visible:focus-ring-input [&::-webkit-search-cancel-button]:appearance-none"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setLimit(DAYS_PER_PAGE)
+          }}
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="지우기"
+            className="absolute inset-y-0 right-0 grid w-tap place-items-center rounded-md text-ink-muted"
+            onClick={() => {
+              setQuery('')
+              setLimit(DAYS_PER_PAGE)
+              inputRef.current?.focus()
+            }}
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+        )}
+      </div>
       <p role="status" className="text-label text-ink-muted tabular-nums">
         {!hasQuery
           ? '적어 둔 모든 내역에서 찾아요.'

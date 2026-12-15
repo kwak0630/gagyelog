@@ -10,6 +10,7 @@ interface SegmentedControlProps<T extends string> {
 }
 
 // 라디오를 그대로 써서 방향키 이동과 그룹 읽기를 브라우저에 맡긴다.
+// 선택 표시는 칸마다 칠하지 않고 한 장의 면을 옮겨서, 고를 때 쓱 미끄러져 간다.
 export function SegmentedControl<T extends string>({
   label,
   options,
@@ -17,19 +18,31 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   const name = useId()
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  )
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex rounded-button bg-surface-muted p-1"
+      className="relative flex rounded-full bg-surface-muted py-2"
     >
+      {/* 칸 너비가 모두 같아(flex-1) 칸 하나 크기로 만들고 순서만큼 옮긴다. */}
+      <span
+        aria-hidden
+        className="absolute inset-y-2 left-0 rounded-full bg-primary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+        style={{
+          width: `${100 / options.length}%`,
+          transform: `translateX(${index * 100}%)`,
+        }}
+      />
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
-            'relative flex min-h-control flex-1 cursor-pointer items-center justify-center rounded-button-inner px-2 text-button text-ink-muted has-focus-visible:focus-ring',
-            option.value === value &&
-              'bg-primary font-semibold text-primary-ink',
+            'relative flex min-h-control flex-1 cursor-pointer items-center justify-center rounded-full px-4 text-button text-ink-muted has-focus-visible:focus-ring motion-safe:transition-colors motion-safe:duration-300',
+            option.value === value && 'font-semibold text-primary-ink',
           )}
         >
           <input
