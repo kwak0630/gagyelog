@@ -111,7 +111,7 @@ tests/e2e/             # Playwright
 | `primary` | = 선택한 프리셋 (기본 mustard) | | 포인트 면 |
 | `primary-ink` | #14151a | #0d0e12 | primary 면 위 글자 (진한 프리셋은 light에서 #fff) |
 | `primary-text` | #8b5a00 | #F2C45A | 포인트를 글자로 쓸 때(활성 탭, 링크) |
-| `focus` | #E3CD07 | #F2C45A | 포커스 링 3px. 라이트 머스터드는 노랑이 흰 바탕에서 안 보여 안쪽에 `focus-inner`(ink) 2px 선을 함께 둔다 |
+| `focus` | #DDDDDD | #F2C45A | 포커스 링 3px. 라이트 머스터드는 사용자 선택으로 연회색(흰 바탕 대비 1.4:1로 낮음). `focus-inner`는 필요할 때 안쪽 2px 선, 기본 transparent |
 | `expense` | #cf2a30 | #ff7378 | 지출 (− 부호) |
 | `income` | #2563eb | #76a4ff | 수입 (+ 부호) |
 | `transfer` | #5c616d | #a3a8b4 | 이체 |

@@ -29,9 +29,9 @@
   --primary: var(--pt-mustard);
   --primary-ink: #14151a;
   --primary-text: #8b5a00;
-  /* 노랑은 흰 바탕에서 잘 안 보여(1.6:1) 안쪽에 잉크색 선을 함께 둔다. */
-  --focus: #e3cd07;
-  --focus-inner: var(--ink);
+  /* 사용자 선택: 눈에 덜 띄는 연회색. 흰 바탕 대비가 낮다(1.4:1). */
+  --focus: #dddddd;
+  --focus-inner: transparent;
 
   /* 차트 전용. 글자색으로 쓰지 않는다. */
   --cat-1: #3158f5; /* 식비 */
@@ -97,10 +97,7 @@
   --elevation-sheet: 0 -8px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
-/* 머스터드 이외 프리셋은 글자·포커스도 같은 색을 쓴다. 이 색들은 바탕과 대비가 충분해 안쪽 선이 필요 없다. */
-html[data-pt]:not([data-pt='mustard']) {
-  --focus-inner: transparent;
-}
+/* 머스터드 이외 프리셋은 글자·포커스도 같은 색을 쓴다. */
 html[data-pt='cobalt'] {
   --primary: var(--pt-cobalt);
   --primary-ink: #ffffff;
