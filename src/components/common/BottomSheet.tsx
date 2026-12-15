@@ -22,7 +22,11 @@ export function BottomSheet({
         <Drawer.Backdrop className="fixed inset-0 z-40 bg-black/40 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-300" />
         {/* 위쪽에 알림이 뜰 자리를 남겨 닫기 버튼을 가리지 않게 한다. */}
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
-          <Drawer.Popup className="flex max-h-[calc(100dvh-env(safe-area-inset-top)-4.5rem)] w-full max-w-xl translate-y-(--drawer-swipe-movement-y) flex-col rounded-t-xl bg-surface pb-[env(safe-area-inset-bottom)] text-ink shadow-sheet outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full data-swiping:duration-0 motion-safe:transition-transform motion-safe:duration-300">
+          {/* data-sheet: 시트가 열려 있으면 토스트를 위로 옮기는 데 쓴다(Toaster). */}
+          <Drawer.Popup
+            data-sheet
+            className="flex max-h-[calc(100dvh-env(safe-area-inset-top)-4.5rem)] w-full max-w-xl translate-y-(--drawer-swipe-movement-y) flex-col rounded-t-xl bg-surface pb-[env(safe-area-inset-bottom)] text-ink shadow-sheet outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full data-swiping:duration-0 motion-safe:transition-transform motion-safe:duration-300"
+          >
             <div
               aria-hidden
               className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line"

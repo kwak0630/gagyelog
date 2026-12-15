@@ -38,7 +38,7 @@ export function AppLayout() {
         className="fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-bg"
       />
       {/* 아래 여백은 떠 있는 탭바와 FAB에 마지막 내용이 가리지 않을 만큼 둔다. */}
-      <main className="mx-auto max-w-xl space-y-6 pt-[calc(env(safe-area-inset-top)+1rem)] pr-[calc(env(safe-area-inset-right)+1rem)] pb-[calc(env(safe-area-inset-bottom)+10rem)] pl-[calc(env(safe-area-inset-left)+1rem)]">
+      <main className="mx-auto max-w-xl space-y-6 pt-[calc(env(safe-area-inset-top)+2rem)] pr-[calc(env(safe-area-inset-right)+1rem)] pb-[calc(env(safe-area-inset-bottom)+10rem)] pl-[calc(env(safe-area-inset-left)+1rem)]">
         <Outlet />
       </main>
 

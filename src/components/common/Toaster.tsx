@@ -1,14 +1,17 @@
 import { Toast } from '@base-ui/react/toast'
 import { toastManager } from '@/lib/toast'
 
-/** 키보드와 입력 시트에 가리지 않도록 화면 위쪽에 띄운다. */
+/**
+ * 하단 탭바 바로 위에 띄운다. 시트가 열려 있으면 키패드·저장 버튼을 가리지 않게
+ * 시트가 비워 둔 화면 위쪽으로 옮긴다. 토스트도 role=dialog라 시트는 data-sheet로 알아본다.
+ */
 export function Toaster() {
   return (
     <Toast.Provider toastManager={toastManager} limit={1}>
       <Toast.Portal>
         <Toast.Viewport
           aria-label="알림"
-          className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-60 mx-auto flex max-w-xl flex-col px-3"
+          className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+var(--tap)+2.75rem)] z-60 mx-auto flex max-w-xl flex-col px-3 [body:has([data-sheet])_&]:top-[calc(env(safe-area-inset-top)+0.5rem)] [body:has([data-sheet])_&]:bottom-auto"
         >
           <ToastList />
         </Toast.Viewport>
@@ -23,7 +26,7 @@ function ToastList() {
     <Toast.Root
       key={toast.id}
       toast={toast}
-      swipeDirection="up"
+      swipeDirection={['down', 'up']}
       className="rounded-lg bg-ink text-bg shadow-fab data-ending-style:opacity-0 data-limited:hidden data-starting-style:opacity-0 motion-safe:transition-opacity"
     >
       <Toast.Content className="flex min-h-tap items-center justify-between gap-3 py-1 pr-1 pl-4">

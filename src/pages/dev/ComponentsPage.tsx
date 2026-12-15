@@ -6,11 +6,13 @@ import { Fab } from '@/components/common/Fab'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { SummaryCard } from '@/components/common/SummaryCard'
 import { TabBar } from '@/components/common/TabBar'
+import { Toaster } from '@/components/common/Toaster'
 import {
   TransactionList,
   TransactionRow,
 } from '@/components/common/TransactionRow'
 import { Button } from '@/components/ui/button'
+import { showToast, showUndoToast } from '@/lib/toast'
 import { AppearanceControls } from '@/features/settings'
 
 const KIND_OPTIONS = [
@@ -105,6 +107,25 @@ export function ComponentsPage() {
         </div>
       </section>
 
+      <section aria-label="토스트" className="rounded-lg bg-surface p-4">
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => showToast('백업 파일을 만들었어요.')}
+          >
+            알림
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              showUndoToast('저장했어요.', () => Promise.resolve())
+            }
+          >
+            되돌리기 알림
+          </Button>
+        </div>
+      </section>
+
       <section
         aria-label="아바타"
         className="flex flex-wrap items-center gap-4"
@@ -121,6 +142,7 @@ export function ComponentsPage() {
       </div>
       <TabBar />
 
+      <Toaster />
       <BottomSheet
         open={isSheetOpen}
         onOpenChange={setSheetOpen}

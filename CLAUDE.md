@@ -185,7 +185,7 @@ html.dark[data-pt="sage"] { --primary-ink:#0d0e12; }
 - **TabBar**: 하단 플로팅 잉크 바(bg `ink`, 글자 `bg`, radius-xl, 좌우 margin space-3). 탭 5개 **홈 · 가계부 · 통계 · 자산 · 더보기**. 비활성 opacity .6, 활성 `aria-current="page"` + 600. 아이콘 1.375rem.
 - **FAB**: 3.5rem 원, `primary` / `primary-ink`, shadow-fab. 어느 탭에서든 입력 바텀시트를 연다.
 - **Button**: min-height 3rem, radius-md, 600. variant: primary(primary 면) · secondary(surface-muted) · ghost(primary-text 글자) · danger(expense 글자 + line 테두리). disabled opacity .4.
-- **Avatar**: 기본 2.5rem(sm 1.75 / lg 4.5rem), 원형. 사진이면 bg 2px + primary 2px 링, 없으면 primary 면에 이니셜, 미설정은 점선. **프로필 이미지 업로드**(정사각 크롭·압축 후 IndexedDB Blob 저장).
+- **Avatar**: 기본 2.5rem(sm 1.75 / lg 4.5rem), 원형. 사진이면 테두리 없이(사용자 요청으로 링 제거), 없으면 primary 면에 이니셜, 미설정은 점선. **프로필 이미지 업로드**(정사각 크롭·압축 후 IndexedDB Blob 저장).
 - 포커스: `focus-ring` 유틸리티 = `outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-inner)`. 직접 그리는 곳은 `has-focus-visible:focus-ring`.
 
 ### 화면 시안 요약 (390×844 기준)
