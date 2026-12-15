@@ -56,7 +56,8 @@ pnpm test           # Vitest (watch 아님: vitest run)
 pnpm test:e2e       # Playwright
 pnpm dlx shadcn@latest add <component>   # shadcn 컴포넌트 추가
 
-# 배포(Vercel, https://gagyelog.vercel.app) — 사용자가 요청할 때만
+# 배포(Vercel, https://gagyelog.vercel.app): GitHub main에 push하면 자동으로 운영 배포된다(2026-12-15 연결).
+# 그래서 push도 배포다 — 사용자가 요청할 때만. 아래는 Vercel 서버 빌드가 안 될 때의 예비 방법
 pnpm dlx vercel build --prod --yes && pnpm dlx vercel deploy --prebuilt --prod --yes
 ```
 - 운영 환경 변수: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`(publishable 키, 공개돼도 되는 값). 로컬은 `.env.local`(git 제외), 예시는 `.env.example`.
