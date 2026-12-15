@@ -85,7 +85,7 @@ function ProfileForm({ profile, onClose }: ProfileFormProps) {
         {image ? (
           <CropPreview canvasRef={canvas} image={image} crop={crop} />
         ) : (
-          <Avatar name={name} image={avatar} size="lg" />
+          <Avatar name={name} image={avatar} size="lg" ring={false} />
         )}
         <div className="flex gap-2">
           <Button
