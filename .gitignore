@@ -31,3 +31,6 @@ dist-ssr
 # Vercel
 .vercel
 .env*
+
+# 편집기 로컬 히스토리(자동 생성)
+.history/
