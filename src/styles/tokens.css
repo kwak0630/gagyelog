@@ -17,12 +17,12 @@
 
   /* 포인트 프리셋 */
   --pt-mustard: #f6d27a;
-  --pt-cobalt: #3158f5;
-  --pt-indigo: #5b4fe0;
-  --pt-sage: #477555;
-  --pt-terracotta: #b84a22;
+  --pt-cobalt: #46659e;
+  --pt-indigo: #635a9c;
+  --pt-sage: #55705d;
+  --pt-terracotta: #9e5b42;
   --pt-coral: #c4374d;
-  --pt-charcoal: #33363b;
+  --pt-charcoal: #45494f;
 
   /* 화면 설정의 테마 미리보기. 지금 테마와 상관없이 라이트·다크 모습을 그린다. */
   --preview-light-bg: #f3f4f8;
@@ -75,12 +75,12 @@
 
   /* 포인트 프리셋 */
   --pt-mustard: #f2c45a;
-  --pt-cobalt: #8aa2ff;
-  --pt-indigo: #a49bff;
-  --pt-sage: #8dc29c;
-  --pt-terracotta: #f08e68;
+  --pt-cobalt: #a3b5da;
+  --pt-indigo: #b5aedd;
+  --pt-sage: #a4c0ab;
+  --pt-terracotta: #dda58f;
   --pt-coral: #ff8e9c;
-  --pt-charcoal: #c9cdd3;
+  --pt-charcoal: #c4c7cc;
 
   /* 현재 포인트 색 (기본 mustard) */
   --primary: var(--pt-mustard);

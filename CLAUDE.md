@@ -118,17 +118,17 @@ tests/e2e/             # Playwright
 | `warning` | #8b5a00 | #f2c45a | 예산 80% 초과 등 |
 | `success` | #147d3a | #5fd38a | 예산 안쪽, 목표 달성 |
 
-**포인트 프리셋 7색** (2026-12-15 사용자 요청으로 teal 제외) (자유 컬러 피커 없음 — 대비 보장 불가)
+**포인트 프리셋 7색** (2026-12-15 사용자 요청으로 teal 제외, 머스터드·코랄 외 5색은 채도를 낮춘 뮤트 톤) (자유 컬러 피커 없음 — 대비 보장 불가)
 
 | 프리셋 | light | dark | primary-ink(light) |
 | --- | --- | --- | --- |
 | mustard (기본) | #F6D27A | #F2C45A | #14151a (검정) |
-| cobalt | #3158F5 | #8AA2FF | #fff |
-| indigo | #5B4FE0 | #A49BFF | #fff |
-| sage | #477555 | #8DC29C | #fff |
-| terracotta | #B84A22 | #F08E68 | #fff |
+| cobalt | #46659E | #A3B5DA | #fff |
+| indigo | #635A9C | #B5AEDD | #fff |
+| sage | #55705D | #A4C0AB | #fff |
+| terracotta | #9E5B42 | #DDA58F | #fff |
 | coral | #C4374D | #FF8E9C | #fff |
-| charcoal | #33363B | #C9CDD3 | #fff |
+| charcoal | #45494F | #C4C7CC | #fff |
 
 - 머스터드 이외 프리셋은 `primary-text`·`focus`도 그 프리셋 색으로 바꾼다. 다크에서는 `primary-ink`를 #0d0e12로.
 - 머스터드 위 글자는 검정. 흰 바탕 위 머스터드 버튼·FAB는 `shadow-fab`으로 윤곽을 준다.
