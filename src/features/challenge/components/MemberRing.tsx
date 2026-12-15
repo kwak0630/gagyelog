@@ -22,9 +22,14 @@ export function MemberRing({
   image,
 }: MemberRingProps) {
   return (
-    <ProgressRing progress={progress} size={size} label={label}>
+    <ProgressRing
+      progress={progress}
+      size={size}
+      thickness={0.08}
+      label={label}
+    >
       {/* 링의 이름표가 이미 사람을 읽어 주므로 사진은 읽지 않는다. */}
-      <span aria-hidden className="grid size-[72%] place-items-center">
+      <span aria-hidden className="grid size-[80%] place-items-center">
         <Avatar
           name={member.nickname}
           image={image}
