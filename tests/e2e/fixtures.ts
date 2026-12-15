@@ -1,0 +1,43 @@
+import { test as base, expect, type Page } from '@playwright/test'
+
+export { expect }
+
+/** 매 테스트는 빈 장부(새 브라우저 저장소)로 시작한다. */
+export const test = base.extend({
+  page: async ({ page }, run) => {
+    // 실제 환율 API에 나가지 않는다.
+    await page.route('https://api.frankfurter.dev/**', (route) =>
+      route.fulfill({ json: { date: '2026-12-11', rates: { KRW: 1392 } } }),
+    )
+    // 공유 창 대신 내려받기로 저장하게 한다.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'canShare', { value: undefined })
+    })
+    await run(page)
+  },
+})
+
+/** + 버튼으로 지출을 적는다. 금액은 키패드로 누른다. */
+export async function addExpense(
+  page: Page,
+  {
+    amount,
+    content,
+    category,
+  }: { amount: string; content: string; category?: string },
+) {
+  await page.getByRole('button', { name: /내역 추가$/ }).click()
+  const sheet = page.getByRole('dialog', { name: '직접 입력' })
+  for (const key of amount)
+    await sheet.getByRole('button', { name: key, exact: true }).click()
+  await sheet.getByRole('textbox', { name: '내용' }).fill(content)
+  if (category)
+    await sheet
+      .getByRole('combobox', { name: '분류' })
+      .selectOption({ label: category })
+  await sheet.getByRole('button', { name: '저장' }).click()
+  await expect(sheet).toBeHidden()
+}
+
+export const row = (page: Page, text: string | RegExp) =>
+  page.getByRole('button', { name: text })
