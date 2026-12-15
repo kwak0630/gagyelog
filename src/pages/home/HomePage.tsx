@@ -9,6 +9,7 @@ import { BackupReminder } from '@/features/backup'
 import { BudgetSheet } from '@/features/budget'
 import { InstallGuide } from '@/features/pwa'
 import { ProfileAvatar } from '@/features/settings'
+import { ChallengeHomeCard } from '@/features/challenge'
 import { EntryRowItem, QuickFavorites } from '@/features/transaction'
 import type { HomeSummary } from './homeSummary'
 import { useHome } from './useHome'
@@ -53,6 +54,7 @@ export function HomePage() {
         summary={summary}
         onEdit={() => setBudgetSheetOpen(true)}
       />
+      <ChallengeHomeCard />
       <QuickFavorites />
       <BackupReminder />
 

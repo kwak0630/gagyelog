@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration, useLocation, useMatch } from 'react-router'
 import { Fab } from '@/components/common/Fab'
 import { TabBar } from '@/components/common/TabBar'
 import { Toaster } from '@/components/common/Toaster'
+import { useChallengeSync } from '@/features/challenge'
 import { usePwa } from '@/features/pwa'
 import { useRecurringSync } from '@/features/recurring'
 import { EntrySheet } from '@/features/transaction'
@@ -28,6 +29,7 @@ export function AppLayout() {
   useRecurringSync(today)
   useMaintenance(today)
   usePwa()
+  useChallengeSync(today)
   const isFabHidden = useHideOnScroll()
 
   return (

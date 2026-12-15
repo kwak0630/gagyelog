@@ -11,6 +11,7 @@ const SECTIONS = [
   {
     title: '관리',
     links: [
+      { to: '/more/challenges', label: '친구 챌린지' },
       { to: '/more/messages', label: '결제 문자 가져오기' },
       { to: '/more/categories', label: '분류' },
       { to: '/more/recurring', label: '반복 거래' },

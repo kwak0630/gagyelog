@@ -4,6 +4,8 @@ import { AssetsPage } from '@/pages/assets/AssetsPage'
 import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
 import { SearchPage } from '@/pages/ledger/SearchPage'
+import { ChallengeDetailPage } from '@/pages/more/ChallengeDetailPage'
+import { ChallengesPage } from '@/pages/more/ChallengesPage'
 import { LockPage } from '@/pages/more/LockPage'
 import { MessagesPage } from '@/pages/more/MessagesPage'
 import { AppearancePage } from '@/pages/more/AppearancePage'
@@ -83,6 +85,8 @@ export const routes: RouteObject[] = [
           { path: '/more/appearance', Component: AppearancePage },
           { path: '/more/messages', Component: MessagesPage },
           { path: '/more/lock', Component: LockPage },
+          { path: '/more/challenges', Component: ChallengesPage },
+          { path: '/more/challenges/:id', Component: ChallengeDetailPage },
         ],
       },
       ...devRoutes,

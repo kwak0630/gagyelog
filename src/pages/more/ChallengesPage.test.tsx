@@ -1,0 +1,186 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { routes } from '@/app/router'
+import { db } from '@/db/db'
+import { createEntity } from '@/db/entity'
+import { resetDatabase } from '@/db/sampleData'
+import type { Challenge } from '@/features/challenge/lib/challengeApi'
+
+// 서버(Supabase) 대신 가짜를 쓴다. 화면과 올리는 값만 확인한다.
+const api = vi.hoisted(() => ({
+  challenges: [] as Challenge[],
+  createChallenge: vi.fn(() => Promise.resolve('c1')),
+  joinChallenge: vi.fn(() =>
+    Promise.reject(new Error('초대 코드를 찾지 못했어요.')),
+  ),
+  updateMyProgress: vi.fn(() => Promise.resolve()),
+}))
+vi.mock('@/features/challenge/lib/challengeApi', () => ({
+  isChallengeEnabled: true,
+  ensureUserId: () => Promise.resolve('me'),
+  fetchMyChallenges: () => Promise.resolve(api.challenges),
+  createChallenge: api.createChallenge,
+  joinChallenge: api.joinChallenge,
+  leaveChallenge: vi.fn(() => Promise.resolve()),
+  updateMyProgress: api.updateMyProgress,
+  subscribeMembers: () => () => undefined,
+}))
+
+const CHALLENGE: Challenge = {
+  id: 'c1',
+  code: 'K7Q2M9',
+  title: '만원의 행복',
+  goal: 30000,
+  startDate: '2026-12-14',
+  endDate: '2026-12-20',
+  createdBy: 'me',
+  members: [
+    {
+      userId: 'me',
+      nickname: '소형',
+      progress: 0,
+      categories: [],
+      updatedAt: '',
+    },
+    {
+      userId: 'friend',
+      nickname: '민지',
+      progress: 940,
+      categories: [
+        { name: '식비', icon: 'utensils', color: 'cat-1', share: 700 },
+        { name: '문화', icon: 'ticket', color: 'cat-4', share: 300 },
+      ],
+      updatedAt: '',
+    },
+  ],
+}
+
+beforeEach(async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 16, 12) })
+  api.challenges = []
+  vi.clearAllMocks()
+  await resetDatabase()
+})
+afterEach(() => vi.useRealTimers())
+
+function renderApp(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+it('챌린지를 만들면 주 시작 요일에 맞춘 이번 주와 목표로 만들고 자세히로 간다', async () => {
+  const router = renderApp('/more/challenges')
+  expect(
+    await screen.findByText(/아직 함께하는 챌린지가 없어요/),
+  ).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: '챌린지 만들기' }))
+  const sheet = within(
+    await screen.findByRole('dialog', { name: '챌린지 만들기' }),
+  )
+  await userEvent.type(
+    sheet.getByRole('textbox', { name: '내 닉네임' }),
+    '소형',
+  )
+  api.challenges = [CHALLENGE]
+  await userEvent.click(
+    sheet.getByRole('button', { name: '만들고 초대 코드 받기' }),
+  )
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe('/more/challenges/c1'),
+  )
+  const settings = await db.settings.toArray()
+  const monday = settings[0]?.weekStart === 0 ? '2026-12-13' : '2026-12-14'
+  expect(api.createChallenge).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: '만원의 행복',
+      goal: 30000,
+      nickname: '소형',
+      startDate: monday,
+    }),
+  )
+})
+
+it('참여에 실패하면 서버가 알려 준 이유를 보여 준다', async () => {
+  renderApp('/more/challenges')
+  await userEvent.click(
+    await screen.findByRole('button', { name: '초대 코드로 참여' }),
+  )
+  const sheet = within(
+    await screen.findByRole('dialog', { name: '초대 코드로 참여' }),
+  )
+  await userEvent.type(
+    sheet.getByRole('textbox', { name: '초대 코드' }),
+    'k7q-2m9',
+  )
+  expect(sheet.getByRole('textbox', { name: '초대 코드' })).toHaveValue(
+    'K7Q2M9',
+  )
+  await userEvent.type(
+    sheet.getByRole('textbox', { name: '내 닉네임' }),
+    '민지',
+  )
+  await userEvent.click(sheet.getByRole('button', { name: '참여하기' }))
+  expect(await sheet.findByRole('alert')).toHaveTextContent(
+    '초대 코드를 찾지 못했어요.',
+  )
+  expect(api.joinChallenge).toHaveBeenCalledWith('K7Q2M9', '민지')
+})
+
+it('자세히에는 내 남은 돈과 친구의 비율·분류만 보이고, 내 진행률은 금액 없이 올린다', async () => {
+  api.challenges = [CHALLENGE]
+  const [account] = await db.accounts.toArray()
+  const [category] = await db.categories
+    .where('kind')
+    .equals('expense')
+    .toArray()
+  await db.transactions.add({
+    ...createEntity(),
+    kind: 'expense',
+    date: '2026-12-15',
+    amount: 12000,
+    accountId: account.id,
+    categoryId: category.id,
+    content: '점심',
+    memo: '',
+    tagIds: [],
+    photoIds: [],
+    source: 'manual',
+  })
+  renderApp('/more/challenges/c1')
+
+  expect(await screen.findByText('18,000원 남았어요')).toBeInTheDocument()
+  const people = within(screen.getByRole('region', { name: '함께하는 사람' }))
+  expect(people.getByRole('img', { name: '소형 (나) 40%' })).toBeInTheDocument()
+  expect(people.getByRole('img', { name: '민지 94%' })).toBeInTheDocument()
+  expect(people.getByText('거의 다 썼어요')).toBeInTheDocument()
+  expect(people.getByText('식비 70%')).toBeInTheDocument()
+  expect(screen.getByText('K7Q2M9')).toBeInTheDocument()
+
+  await waitFor(() =>
+    expect(api.updateMyProgress).toHaveBeenCalledWith('c1', {
+      progress: 400,
+      categories: [
+        expect.objectContaining({ name: category.name, share: 1000 }),
+      ],
+    }),
+  )
+  expect(JSON.stringify(api.updateMyProgress.mock.calls)).not.toContain('12000')
+})
+
+it('홈에 진행 중인 챌린지 링을 나부터 보여 준다', async () => {
+  api.challenges = [CHALLENGE]
+  renderApp('/')
+  const card = within(
+    await screen.findByRole('region', { name: '만원의 행복' }),
+  )
+  const rings = card.getAllByRole('img')
+  expect(rings.map((ring) => ring.getAttribute('aria-label'))).toEqual([
+    '나 0%',
+    '민지 94%',
+  ])
+  expect(card.getByText(/30,000원|3만원/)).toBeInTheDocument()
+})
