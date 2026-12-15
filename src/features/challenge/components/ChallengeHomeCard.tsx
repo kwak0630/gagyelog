@@ -1,11 +1,11 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { ProgressRing } from '@/components/common/ProgressRing'
 import { countRemainingDays } from '@/domain/challenge'
 import { useToday } from '@/lib/useToday'
 import { isChallengeEnabled } from '../lib/challengeApi'
 import { formatGoal } from '../lib/challengeText'
 import { useChallenges } from '../lib/useChallenges'
+import { MemberRing } from './MemberRing'
 
 /** 홈에 진행 중인 챌린지를 링으로 보여 준다. 없거나 서버 설정 전이면 아무것도 그리지 않는다. */
 export function ChallengeHomeCard() {
@@ -54,17 +54,24 @@ function ActiveChallenges() {
             <ul className="flex gap-3 overflow-x-auto">
               {members.map((member) => {
                 const name = member.userId === userId ? '나' : member.nickname
+                const percent = Math.round(member.progress / 10)
                 return (
                   <li
                     key={member.userId}
                     className="flex w-16 shrink-0 flex-col items-center gap-1"
                   >
-                    <ProgressRing
+                    <MemberRing
+                      member={member}
                       progress={member.progress}
-                      label={`${name} ${Math.round(member.progress / 10)}%`}
+                      label={`${name} ${percent}%`}
                     />
-                    <span className="w-full truncate text-center text-caption text-ink-muted">
-                      {name}
+                    <span aria-hidden className="w-full text-center">
+                      <span className="block truncate text-caption text-ink-muted">
+                        {name}
+                      </span>
+                      <span className="block text-label font-semibold tabular-nums">
+                        {percent}%
+                      </span>
                     </span>
                   </li>
                 )

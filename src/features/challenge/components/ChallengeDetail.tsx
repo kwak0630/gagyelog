@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Share } from 'lucide-react'
+import { Palette, Share } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ProgressRing } from '@/components/common/ProgressRing'
@@ -23,6 +23,8 @@ import {
 } from '../lib/challengeText'
 import { CHALLENGES_KEY, useChallenges } from '../lib/useChallenges'
 import { CategoryShareBar } from './CategoryShareBar'
+import { EditLookSheet } from './ChallengeSheets'
+import { MemberRing } from './MemberRing'
 
 export function ChallengeDetail({ id }: { id: string }) {
   const { data, isPending, error, userId } = useChallenges()
@@ -55,6 +57,8 @@ function Detail({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [isLeaving, setLeaving] = useState(false)
+  const [isEditing, setEditing] = useState(false)
+  const me = challenge.members.find((m) => m.userId === userId)
   const ended = isEnded(challenge, today)
 
   // 내 쪽은 서버보다 빠른 내 장부로 바로 계산한다(금액은 나에게만 보인다).
@@ -124,6 +128,7 @@ function Detail({
           progress={progress}
           size={7.5}
           thickness={0.1}
+          color={me?.color}
           label={`내 진행 ${Math.round(progress / 10)}%`}
         />
         <div>
@@ -151,23 +156,35 @@ function Detail({
           {members.map((member) => {
             const isMe = member.userId === userId
             const name = isMe ? `${member.nickname} (나)` : member.nickname
+            const value = isMe ? progress : member.progress
             return (
               <li key={member.userId} className="space-y-2 py-3">
                 <div className="flex items-center gap-3">
-                  <ProgressRing
-                    progress={isMe ? progress : member.progress}
-                    size={2.75}
-                    label={`${name} ${Math.round((isMe ? progress : member.progress) / 10)}%`}
+                  <MemberRing
+                    member={member}
+                    progress={value}
+                    size={3}
+                    label={`${name} ${Math.round(value / 10)}%`}
                   />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{name}</p>
                     <p className="text-caption text-ink-muted">
-                      {describeProgress(
-                        isMe ? progress : member.progress,
-                        ended,
-                      )}
+                      <span className="font-semibold text-ink tabular-nums">
+                        {Math.round(value / 10)}%
+                      </span>{' '}
+                      · {describeProgress(value, ended)}
                     </p>
                   </div>
+                  {isMe && !ended && (
+                    <Button
+                      variant="ghost"
+                      className="shrink-0 px-2"
+                      onClick={() => setEditing(true)}
+                    >
+                      <Palette aria-hidden />
+                      바꾸기
+                    </Button>
+                  )}
                 </div>
                 <CategoryShareBar
                   categories={
@@ -204,6 +221,15 @@ function Detail({
       <Button variant="danger" className="w-full" onClick={leave}>
         {isLeaving ? '정말 나갈래요' : '챌린지에서 나가기'}
       </Button>
+
+      {me && (
+        <EditLookSheet
+          open={isEditing}
+          onOpenChange={setEditing}
+          challengeId={challenge.id}
+          me={me}
+        />
+      )}
     </div>
   )
 }

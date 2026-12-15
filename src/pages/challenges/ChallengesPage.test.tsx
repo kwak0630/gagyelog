@@ -12,10 +12,11 @@ import type { Challenge } from '@/features/challenge/lib/challengeApi'
 const api = vi.hoisted(() => ({
   challenges: [] as Challenge[],
   createChallenge: vi.fn(() => Promise.resolve('c1')),
-  joinChallenge: vi.fn(() =>
+  joinChallenge: vi.fn((): Promise<string> =>
     Promise.reject(new Error('초대 코드를 찾지 못했어요.')),
   ),
   updateMyProgress: vi.fn(() => Promise.resolve()),
+  updateMyLook: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('@/features/challenge/lib/challengeApi', () => ({
   isChallengeEnabled: true,
@@ -25,6 +26,7 @@ vi.mock('@/features/challenge/lib/challengeApi', () => ({
   joinChallenge: api.joinChallenge,
   leaveChallenge: vi.fn(() => Promise.resolve()),
   updateMyProgress: api.updateMyProgress,
+  updateMyLook: api.updateMyLook,
   subscribeMembers: () => () => undefined,
 }))
 
@@ -40,6 +42,8 @@ const CHALLENGE: Challenge = {
     {
       userId: 'me',
       nickname: '소형',
+      color: 'cobalt',
+      avatar: null,
       progress: 0,
       categories: [],
       updatedAt: '',
@@ -47,6 +51,8 @@ const CHALLENGE: Challenge = {
     {
       userId: 'friend',
       nickname: '민지',
+      color: 'sage',
+      avatar: null,
       progress: 940,
       categories: [
         { name: '식비', icon: 'utensils', color: 'cat-1', share: 700 },
@@ -98,7 +104,7 @@ it('챌린지를 만들면 주 시작 요일에 맞춘 이번 주와 목표로 �
     expect.objectContaining({
       title: '만원의 행복',
       goal: 30000,
-      nickname: '소형',
+      look: { nickname: '소형', color: 'mustard', avatar: null },
       startDate: monday,
     }),
   )
@@ -127,7 +133,11 @@ it('참여에 실패하면 서버가 알려 준 이유를 보여 준다', async 
   expect(await sheet.findByRole('alert')).toHaveTextContent(
     '초대 코드를 찾지 못했어요.',
   )
-  expect(api.joinChallenge).toHaveBeenCalledWith('K7Q2M9', '민지')
+  expect(api.joinChallenge).toHaveBeenCalledWith('K7Q2M9', {
+    nickname: '민지',
+    color: 'mustard',
+    avatar: null,
+  })
 })
 
 it('자세히에는 내 남은 돈과 친구의 비율·분류만 보이고, 내 진행률은 금액 없이 올린다', async () => {
@@ -156,7 +166,7 @@ it('자세히에는 내 남은 돈과 친구의 비율·분류만 보이고, 내
   const people = within(screen.getByRole('region', { name: '함께하는 사람' }))
   expect(people.getByRole('img', { name: '소형 (나) 40%' })).toBeInTheDocument()
   expect(people.getByRole('img', { name: '민지 94%' })).toBeInTheDocument()
-  expect(people.getByText('거의 다 썼어요')).toBeInTheDocument()
+  expect(people.getByText(/거의 다 썼어요/)).toBeInTheDocument()
   expect(people.getByText('식비 70%')).toBeInTheDocument()
   expect(screen.getByText('K7Q2M9')).toBeInTheDocument()
 
@@ -217,5 +227,47 @@ it('처음 보낸 초대 글의 옛 주소는 새 주소로 옮긴다', async ()
   const router = renderApp('/more/challenges/c1')
   await waitFor(() =>
     expect(router.state.location.pathname).toBe('/challenges/c1'),
+  )
+})
+
+it('참여할 때 대표 색을 고르고, 참여한 뒤에도 바꿀 수 있다', async () => {
+  api.joinChallenge.mockResolvedValueOnce('c1')
+  renderApp('/challenges')
+  await userEvent.click(
+    await screen.findByRole('button', { name: '초대 코드로 참여' }),
+  )
+  const sheet = within(
+    await screen.findByRole('dialog', { name: '초대 코드로 참여' }),
+  )
+  await userEvent.type(
+    sheet.getByRole('textbox', { name: '초대 코드' }),
+    'K7Q2M9',
+  )
+  await userEvent.type(
+    sheet.getByRole('textbox', { name: '내 닉네임' }),
+    '소형',
+  )
+  await userEvent.click(sheet.getByRole('radio', { name: '세이지' }))
+  api.challenges = [CHALLENGE]
+  await userEvent.click(sheet.getByRole('button', { name: '참여하기' }))
+  expect(api.joinChallenge).toHaveBeenCalledWith('K7Q2M9', {
+    nickname: '소형',
+    color: 'sage',
+    avatar: null,
+  })
+
+  await userEvent.click(await screen.findByRole('button', { name: '바꾸기' }))
+  const edit = within(
+    await screen.findByRole('dialog', { name: '내 모습 바꾸기' }),
+  )
+  expect(edit.getByRole('radio', { name: '코발트' })).toBeChecked()
+  await userEvent.click(edit.getByRole('radio', { name: '코랄' }))
+  await userEvent.click(edit.getByRole('button', { name: '저장' }))
+  await waitFor(() =>
+    expect(api.updateMyLook).toHaveBeenCalledWith('c1', {
+      nickname: '소형',
+      color: 'coral',
+      avatar: null,
+    }),
   )
 })

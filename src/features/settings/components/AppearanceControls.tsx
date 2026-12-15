@@ -1,11 +1,11 @@
 import { SwatchGroup } from '@/components/common/SwatchGroup'
+import { POINT_COLOR_LABELS } from '@/lib/pointColorLabels'
 import { useId, type ReactNode } from 'react'
 import {
   FONT_SCALES,
   POINT_COLORS,
   THEME_MODES,
   type FontScale,
-  type PointColor,
   type ThemeMode,
 } from '@/domain/model'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -14,15 +14,6 @@ const THEME_LABELS: Record<ThemeMode, string> = {
   system: '시스템',
   light: '라이트',
   dark: '다크',
-}
-const POINT_LABELS: Record<PointColor, string> = {
-  mustard: '머스터드',
-  cobalt: '코발트',
-  indigo: '인디고',
-  sage: '세이지',
-  terracotta: '테라코타',
-  coral: '코랄',
-  charcoal: '차콜',
 }
 const SCALE_LABELS: Record<FontScale, string> = {
   xs: '아주 작게',
@@ -72,7 +63,7 @@ export function AppearanceControls() {
         legend="포인트 색"
         options={POINT_COLORS.map((pointColor) => ({
           value: pointColor,
-          label: POINT_LABELS[pointColor],
+          label: POINT_COLOR_LABELS[pointColor],
           color: `var(--pt-${pointColor})`,
         }))}
         value={appearance.pointColor}

@@ -1,4 +1,5 @@
--- 가계log 친구 챌린지. Supabase 대시보드의 SQL Editor에 붙여 넣고 한 번 실행한다.
+-- 가계log 친구 챌린지. 새 프로젝트면 Supabase 대시보드의 SQL Editor에 붙여 넣고 한 번 실행한다.
+-- (이미 실행한 프로젝트는 migrations/의 파일을 번호 순서대로 실행한다)
 -- 원칙: 서버에는 금액·가게·내역을 올리지 않는다. 쓴 비율(‰)과 분류별 비율만 올린다.
 
 create table public.challenges (
@@ -20,6 +21,11 @@ create table public.challenge_members (
   progress integer not null default 0 check (progress between 0 and 100000),
   -- [{ "name": "식비", "icon": "utensils", "color": "cat-1", "share": 550 }] share는 ‰
   categories jsonb not null default '[]'::jsonb check (jsonb_typeof(categories) = 'array'),
+  -- 대표 색(포인트 색 7종)과 프로필 사진(공유를 고른 사람만, 작은 JPEG data URL)
+  color text not null default 'mustard'
+    check (color in ('mustard', 'cobalt', 'indigo', 'sage', 'terracotta', 'coral', 'charcoal')),
+  avatar text
+    check (avatar is null or (avatar like 'data:image/jpeg;base64,%' and length(avatar) <= 40000)),
   updated_at timestamptz not null default now(),
   joined_at timestamptz not null default now(),
   primary key (challenge_id, user_id)
@@ -29,7 +35,10 @@ create table public.challenge_members (
 -- 대시보드의 "Grant API access to new tables automatically"를 꺼 두어도 동작한다.
 revoke all on public.challenges, public.challenge_members from anon, authenticated;
 grant select on public.challenges to authenticated;
-grant select, update, delete on public.challenge_members to authenticated;
+grant select, delete on public.challenge_members to authenticated;
+-- 고칠 수 있는 칸만 연다(다른 챌린지로 옮기거나 user_id를 바꾸지 못하게).
+grant update (nickname, progress, categories, updated_at, color, avatar)
+  on public.challenge_members to authenticated;
 
 alter table public.challenges enable row level security;
 alter table public.challenge_members enable row level security;

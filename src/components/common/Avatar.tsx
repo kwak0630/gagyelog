@@ -22,11 +22,21 @@ interface AvatarProps extends VariantProps<typeof avatarVariants> {
   imageUrl?: string
   /** DB에 저장한 사진. imageUrl보다 먼저 쓴다. */
   image?: Blob
+  /** muted: 이니셜을 포인트 색 대신 차분한 면에(다른 사람 프로필) */
+  tone?: 'primary' | 'muted'
+  className?: string
 }
 
-export function Avatar({ name, imageUrl, image, size }: AvatarProps) {
+export function Avatar({
+  name,
+  imageUrl,
+  image,
+  size,
+  tone = 'primary',
+  className: extra,
+}: AvatarProps) {
   const label = name ? `${name} 프로필` : '프로필'
-  const className = avatarVariants({ size })
+  const className = cn(avatarVariants({ size }), extra)
 
   const imageClass = cn(className, 'object-cover')
 
@@ -45,7 +55,9 @@ export function Avatar({ name, imageUrl, image, size }: AvatarProps) {
       className={cn(
         className,
         initial
-          ? 'bg-primary text-primary-ink'
+          ? tone === 'muted'
+            ? 'bg-surface-muted text-ink'
+            : 'bg-primary text-primary-ink'
           : 'border border-dashed border-ink-muted text-ink-muted',
       )}
     >

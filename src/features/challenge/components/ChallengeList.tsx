@@ -63,6 +63,7 @@ export function ChallengeList() {
                 >
                   <ProgressRing
                     progress={mine?.progress ?? 0}
+                    color={mine?.color}
                     size={2.75}
                     label={`내 진행 ${Math.round((mine?.progress ?? 0) / 10)}%`}
                   />

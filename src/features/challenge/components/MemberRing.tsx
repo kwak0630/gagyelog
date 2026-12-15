@@ -1,0 +1,39 @@
+import { Avatar } from '@/components/common/Avatar'
+import { ProgressRing } from '@/components/common/ProgressRing'
+import type { MemberLook } from '../lib/challengeApi'
+
+interface MemberRingProps {
+  member: MemberLook
+  /** 1000 = 100% */
+  progress: number
+  /** 스크린 리더가 읽을 이름. 예: "민지 82%" */
+  label: string
+  size?: number
+}
+
+/** 사람의 대표 색 링 안에 프로필(사진 또는 이니셜)을 둔다. */
+export function MemberRing({
+  member,
+  progress,
+  label,
+  size = 3.5,
+}: MemberRingProps) {
+  return (
+    <ProgressRing
+      progress={progress}
+      color={member.color}
+      size={size}
+      label={label}
+    >
+      {/* 링의 이름표가 이미 사람을 읽어 주므로 사진은 읽지 않는다. */}
+      <span aria-hidden className="grid size-[72%] place-items-center">
+        <Avatar
+          name={member.nickname}
+          imageUrl={member.avatar ?? undefined}
+          tone="muted"
+          className="size-full"
+        />
+      </span>
+    </ProgressRing>
+  )
+}

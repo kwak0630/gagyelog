@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { SharedCategory, SharedProgress } from '@/domain/challenge'
-import type { DateString } from '@/domain/model'
+import type { DateString, PointColor } from '@/domain/model'
 
 /**
  * 친구 챌린지는 앱에서 유일하게 서버(Supabase)를 쓴다. 금액·가게는 올리지 않고
@@ -11,9 +11,16 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const isChallengeEnabled = Boolean(url && anonKey)
 
-export interface ChallengeMember {
-  userId: string
+/** 친구에게 보이는 내 모습: 닉네임, 대표 색, 프로필 사진(공유를 고른 경우만) */
+export interface MemberLook {
   nickname: string
+  color: PointColor
+  /** 작은 JPEG data URL. null이면 사진 없이 이니셜 */
+  avatar: string | null
+}
+
+export interface ChallengeMember extends MemberLook {
+  userId: string
   progress: number
   categories: SharedCategory[]
   updatedAt: string
@@ -35,7 +42,7 @@ export interface NewChallenge {
   goal: number
   startDate: DateString
   endDate: DateString
-  nickname: string
+  look: MemberLook
 }
 
 let client: Promise<SupabaseClient> | undefined
@@ -85,6 +92,8 @@ interface ChallengeRow {
   challenge_members: {
     user_id: string
     nickname: string
+    color: PointColor
+    avatar: string | null
     progress: number
     categories: SharedCategory[]
     updated_at: string
@@ -98,7 +107,7 @@ export async function fetchMyChallenges(): Promise<Challenge[]> {
   )
     .from('challenges')
     .select(
-      'id, code, title, goal_amount, start_date, end_date, created_by, challenge_members(user_id, nickname, progress, categories, updated_at)',
+      'id, code, title, goal_amount, start_date, end_date, created_by, challenge_members(user_id, nickname, color, avatar, progress, categories, updated_at)',
     )
     .order('start_date', { ascending: false })
   if (error) throw toError(error)
@@ -113,6 +122,8 @@ export async function fetchMyChallenges(): Promise<Challenge[]> {
     members: row.challenge_members.map((member) => ({
       userId: member.user_id,
       nickname: member.nickname,
+      color: member.color,
+      avatar: member.avatar,
       progress: member.progress,
       categories: member.categories,
       updatedAt: member.updated_at,
@@ -129,25 +140,43 @@ export async function createChallenge(input: NewChallenge): Promise<string> {
     p_goal: input.goal,
     p_start: input.startDate,
     p_end: input.endDate,
-    p_nickname: input.nickname,
+    p_nickname: input.look.nickname,
   })
   if (error) throw toError(error)
+  await updateMyLook(data as string, input.look)
   return data as string
 }
 
 export async function joinChallenge(
   code: string,
-  nickname: string,
+  look: MemberLook,
 ): Promise<string> {
   await ensureUserId()
   const { data, error } = await (
     await getClient()
   ).rpc('join_challenge', {
     p_code: code,
-    p_nickname: nickname,
+    p_nickname: look.nickname,
   })
   if (error) throw toError(error)
+  await updateMyLook(data as string, look)
   return data as string
+}
+
+/** 닉네임·대표 색·사진을 바꾼다. 다른 사람 줄은 서버 정책이 막는다. */
+export async function updateMyLook(
+  challengeId: string,
+  { nickname, color, avatar }: MemberLook,
+): Promise<void> {
+  const userId = await ensureUserId()
+  const { error } = await (
+    await getClient()
+  )
+    .from('challenge_members')
+    .update({ nickname, color, avatar })
+    .eq('challenge_id', challengeId)
+    .eq('user_id', userId)
+  if (error) throw toError(error)
 }
 
 export async function leaveChallenge(challengeId: string): Promise<void> {
