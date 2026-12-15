@@ -58,6 +58,7 @@ test('외화로 적으면 그날 환율로 원화를 정해 저장한다', async
   await page.getByRole('button', { name: /내역 추가$/ }).click()
   const sheet = page.getByRole('dialog', { name: '직접 입력' })
   await sheet.getByRole('combobox', { name: '통화' }).selectOption('USD')
+  await sheet.getByRole('button', { name: '금액 키패드 열기' }).click()
   for (const key of ['2', '0', '소수점', '5'])
     await sheet.getByRole('button', { name: key, exact: true }).click()
   await expect(sheet.getByText('≈ 28,536원')).toBeVisible()
