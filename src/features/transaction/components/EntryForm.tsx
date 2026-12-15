@@ -24,6 +24,7 @@ import {
   nextDraft,
   parseTagNames,
   toTransactionInput,
+  INSTALLMENT_MONTHS,
   type EntryDraft,
   type EntryKind,
 } from '../lib/entryDraft'
@@ -360,6 +361,28 @@ export function EntryForm({
           value={draft.accountId}
           onChange={changeAccount}
         />
+
+        {isCard &&
+          draft.kind === 'expense' &&
+          !draft.isRefund &&
+          draft.repeat === 'none' && (
+            <Field label="할부">
+              <select
+                className={inputClass}
+                value={draft.installment}
+                onChange={(e) =>
+                  update({ installment: Number(e.target.value) })
+                }
+              >
+                <option value={0}>일시불</option>
+                {INSTALLMENT_MONTHS.map((months) => (
+                  <option key={months} value={months}>
+                    {months}개월
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
 
         {isTransfer && (
           <>

@@ -306,3 +306,43 @@ it('예정된 반복을 눌러 그만둘 수 있다', async () => {
   )
   expect((await db.recurringRules.get(entity.id))?.deletedAt).toBeGreaterThan(0)
 })
+
+it('카드 지출은 할부 개월을 고를 수 있고, 산 날에 전액으로 저장한다', async () => {
+  const groups = await db.accountGroups.toArray()
+  const cardGroup = groups.find(({ type }) => type === 'card')
+  if (!cardGroup) throw new Error('카드 그룹이 있어야 해요')
+  await db.accounts.add({
+    ...bank,
+    ...createEntity(),
+    groupId: cardGroup.id,
+    name: '현대카드',
+    initialBalance: 0,
+    settlementDay: 31,
+    paymentDay: 12,
+  })
+  renderApp()
+  const sheet = await openSheet()
+  // 카드가 아니면 할부 칸이 없다
+  expect(sheet.queryByRole('combobox', { name: '할부' })).toBeNull()
+  await userEvent.click(
+    within(sheet.getByRole('group', { name: '결제수단' })).getByRole('radio', {
+      name: '현대카드',
+    }),
+  )
+  for (const name of ['3', '00', '00', '0'])
+    await userEvent.click(sheet.getByRole('button', { name }))
+  await userEvent.selectOptions(
+    sheet.getByRole('combobox', { name: '할부' }),
+    '3개월',
+  )
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  await waitFor(async () => {
+    const [saved] = await db.transactions.toArray()
+    expect(saved).toMatchObject({
+      amount: 300_000,
+      date: today,
+      installment: { months: 3 },
+    })
+  })
+  expect(await screen.findByText(/3개월 할부/)).toBeInTheDocument()
+})

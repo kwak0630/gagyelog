@@ -98,6 +98,9 @@ export function createEntryRowBuilder(
         fx && formatForeignMoney(fx.originalAmount, fx.currency),
         category?.name,
         kind === 'transfer' && from && to ? `${from} → ${to}` : from,
+        source.installment &&
+          source.installment.months >= 2 &&
+          `${source.installment.months}개월 할부`,
         time,
         !isScheduled && fx?.needsCheck && '환율 확인 필요',
         ...source.tagIds.map((tagId) => {

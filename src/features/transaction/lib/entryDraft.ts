@@ -41,7 +41,12 @@ export interface EntryDraft {
   tags: string
   repeat: RepeatChoice | 'none'
   isFavorite: boolean
+  /** 카드 할부 개월. 0이면 일시불 */
+  installment: number
 }
+
+/** 입력 시트에서 고르는 할부 개월 */
+export const INSTALLMENT_MONTHS = [2, 3, 4, 5, 6, 10, 12, 18, 24] as const
 
 export type TransactionInput = Omit<Transaction, keyof Entity>
 
@@ -66,6 +71,7 @@ export function createDraft(
     tags: '',
     repeat: 'none',
     isFavorite: false,
+    installment: 0,
   }
 }
 
@@ -101,6 +107,7 @@ export function draftFromTransaction(
   return {
     ...draftFromTemplate(transaction, date, tagNames),
     time,
+    installment: transaction.installment?.months ?? 0,
     // 저장된 원화는 사용자가 바꾸기 전까지 그대로 둔다.
     fixedRate: fx && {
       rate: fx.rate,
@@ -148,6 +155,7 @@ export function nextDraft(draft: EntryDraft): EntryDraft {
     tags: '',
     repeat: 'none',
     isFavorite: false,
+    installment: 0,
   }
 }
 
@@ -223,6 +231,11 @@ export function toTransactionInput(
   }
 
   const sign = kind === 'expense' && draft.isRefund ? -1 : 1
+  // 할부는 카드로 쓴 지출만. 환불·반복 거래에는 붙이지 않는다.
+  const months =
+    isCard && kind === 'expense' && sign > 0 && draft.repeat === 'none'
+      ? draft.installment
+      : 0
   const isFuture = draft.date > today
   return {
     ok: true,
@@ -250,6 +263,13 @@ export function toTransactionInput(
       toAccountId: isTransfer ? draft.toAccountId : undefined,
       fee: (isTransfer && Number(draft.fee)) || undefined,
       categoryId: (!isTransfer && draft.categoryId) || undefined,
+      installment:
+        months >= 2
+          ? {
+              months,
+              interestFree: base?.installment?.interestFree ?? false,
+            }
+          : undefined,
       content: draft.content.trim(),
       memo: draft.memo.trim(),
     },

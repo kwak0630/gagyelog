@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { SummaryCard } from '@/components/common/SummaryCard'
 import { Button } from '@/components/ui/button'
 import { db } from '@/db/db'
+import { listInstallments, type InstallmentStatus } from '@/domain/installment'
 import { formatMoney } from '@/domain/money'
 import { formatPeriod } from '@/domain/period'
 import { AccountSheet, AdjustSheet, isDebtType } from '@/features/assets'
@@ -38,7 +39,7 @@ export function AccountPage() {
     )
   }
 
-  const { summary, isDebt, isCard, hasPaymentRule, days } = data
+  const { summary, isDebt, isCard, hasPaymentRule, days, installments } = data
   const { account, balance } = summary
   const closeSheet = () => setSheet(undefined)
 
@@ -63,6 +64,7 @@ export function AccountPage() {
           onEdit={() => setSheet('edit')}
         />
       )}
+      {installments.length > 0 && <InstallmentList items={installments} />}
 
       {days.slice(0, limit).map((day) => (
         <DayCard key={day.date} day={day} today={today} />
@@ -114,8 +116,14 @@ async function loadAccount(id: string, today: string) {
   ].at(0)
   const type = groups.find((g) => g.id === summary?.account.groupId)?.type
 
+  const billing = summary?.payment
+  const settlementDay = summary?.account.settlementDay
   return {
     summary,
+    installments:
+      billing && settlementDay
+        ? listInstallments(id, transactions, settlementDay, billing.usage.end)
+        : [],
     isDebt: isDebtType(type),
     isCard: type === 'card',
     hasPaymentRule: rules.some(
@@ -165,8 +173,8 @@ function CardPayment({
     )
   }
 
-  const { amount, carriedOver, paymentDate, usage } = payment
-  const later = Math.max(0, -balance - amount)
+  const { amount, carriedOver, deferred, paymentDate, usage } = payment
+  const later = Math.max(0, -balance - amount - deferred)
   const [, month, day] = paymentDate.split('-').map(Number)
   return (
     <section
@@ -188,6 +196,8 @@ function CardPayment({
             ` · 그 전에 안 낸 ${formatMoney(carriedOver)}원 포함`}
           {usage.end >= today && ' · 아직 마감 전이에요'}
           {later > 0 && ` · 그 뒤로 ${formatMoney(later)}원 더 썼어요`}
+          {deferred > 0 &&
+            ` · 할부 ${formatMoney(deferred)}원은 다음 결제부터 나눠 내요`}
         </p>
         {hasPaymentRule && (
           <p className="text-caption text-ink-muted">
@@ -213,6 +223,34 @@ function CardPayment({
           카드 대금 냈어요
         </Button>
       )}
+    </section>
+  )
+}
+
+/** 아직 다 내지 않은 할부. 다가오는 결제까지 몇 회 청구됐는지와 남은 돈 */
+function InstallmentList({ items }: { items: InstallmentStatus[] }) {
+  return (
+    <section aria-label="남은 할부" className="rounded-lg bg-surface px-4">
+      <h2 className="pt-4 pb-1 font-semibold">남은 할부</h2>
+      <ul className="divide-y divide-line">
+        {items.map(({ transaction, months, billed, remaining, monthly }) => (
+          <li
+            key={transaction.id}
+            className="flex min-h-tap items-center justify-between gap-3 py-3"
+          >
+            <div className="min-w-0">
+              <p className="truncate">{transaction.content || '할부 결제'}</p>
+              <p className="text-caption text-ink-muted tabular-nums">
+                {months}개월 중 {billed}회 청구 · 한 달 {formatMoney(monthly)}원
+              </p>
+            </div>
+            <p className="shrink-0 text-right tabular-nums">
+              <span className="block text-caption text-ink-muted">남은 돈</span>
+              {formatMoney(remaining)}원
+            </p>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
