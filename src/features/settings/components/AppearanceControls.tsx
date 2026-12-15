@@ -82,11 +82,20 @@ export function AppearanceControls() {
       <Group legend="글자 크기">
         {(name) => (
           <>
-            <div className="flex rounded-full bg-surface-muted p-1">
+            <div className="relative flex rounded-full bg-surface-muted p-1">
+              {/* 고른 칸의 흰 면을 한 장으로 옮겨 쓱 미끄러지게 한다(SegmentedControl과 같은 방식). */}
+              <span
+                aria-hidden
+                className="absolute inset-y-1 left-1 rounded-full bg-surface motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+                style={{
+                  width: `calc((100% - 0.5rem) / ${FONT_SCALES.length})`,
+                  transform: `translateX(${Math.max(0, FONT_SCALES.indexOf(appearance.fontScale)) * 100}%)`,
+                }}
+              />
               {FONT_SCALES.map((fontScale) => (
                 <label
                   key={fontScale}
-                  className="flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-full font-semibold text-ink-muted has-checked:bg-surface has-checked:text-ink has-focus-visible:focus-ring motion-safe:transition-colors"
+                  className="relative flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-full font-semibold text-ink-muted has-checked:text-ink has-focus-visible:focus-ring motion-safe:transition-colors motion-safe:duration-300"
                 >
                   <input
                     type="radio"
