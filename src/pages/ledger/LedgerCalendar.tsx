@@ -32,7 +32,7 @@ export function LedgerCalendar({
     <div className="space-y-4">
       <section
         aria-label={`${Number(period.month.slice(5))}월 달력`}
-        className="rounded-lg bg-surface px-1.5 py-2"
+        className="rounded-lg bg-surface px-1.5 py-3 pt-4"
       >
         <div
           aria-hidden
@@ -119,7 +119,7 @@ function DayCell({
       aria-current={isToday ? 'date' : undefined}
       onClick={() => onSelect(date)}
       className={cn(
-        'flex min-h-15 min-w-0 flex-col items-center gap-px rounded-md pt-1 pb-0.5',
+        'flex min-h-15 min-w-0 flex-col items-center gap-px rounded-md pt-2 pb-0.5',
         isSelected && 'bg-surface-muted',
       )}
     >

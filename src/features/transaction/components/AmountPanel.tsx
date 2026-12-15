@@ -67,7 +67,8 @@ export function AmountPanel({
         <div role="status" aria-label="금액" className="min-w-0">
           <p className="font-num text-amount-hero break-words tabular-nums">
             {formatExpression(expression) || '0'}
-            <span className="ml-1 font-sans text-[0.55em] font-semibold">
+            {/* 띄어쓰기는 글자 대신 여백으로 둔다(읽을 때는 "1,000원" 그대로). */}
+            <span className="ml-2.5 font-sans text-[0.55em] font-semibold">
               {isForeign ? currency : '원'}
             </span>
           </p>

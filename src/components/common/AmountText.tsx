@@ -37,7 +37,9 @@ export function AmountHero({ amount }: { amount: number }) {
   return (
     <p className="font-num text-amount-hero tabular-nums">
       {formatMoney(amount)}
-      <span className="font-sans text-[0.55em] font-semibold">원</span>
+      <span className="ml-[0.25em] font-sans text-[0.55em] font-semibold">
+        원
+      </span>
     </p>
   )
 }

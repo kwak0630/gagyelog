@@ -67,7 +67,9 @@ export function TokensPage() {
         <h2 className="text-label">이번 달 지출</h2>
         <p className="font-num text-amount-hero tabular-nums">
           1,234,560
-          <span className="font-sans text-[0.55em] font-semibold">원</span>
+          <span className="ml-[0.25em] font-sans text-[0.55em] font-semibold">
+            원
+          </span>
         </p>
       </section>
 

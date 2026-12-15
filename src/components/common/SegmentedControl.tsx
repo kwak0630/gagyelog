@@ -26,12 +26,12 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="relative flex rounded-full bg-surface-muted py-2"
+      className="relative flex rounded-full bg-surface-muted py-1"
     >
       {/* 칸 너비가 모두 같아(flex-1) 칸 하나 크기로 만들고 순서만큼 옮긴다. */}
       <span
         aria-hidden
-        className="absolute inset-y-2 left-0 rounded-full bg-primary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+        className="absolute inset-y-1 left-0 rounded-full bg-primary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
         style={{
           width: `${100 / options.length}%`,
           transform: `translateX(${index * 100}%)`,

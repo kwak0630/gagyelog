@@ -89,7 +89,7 @@ export function LedgerPage() {
         >
           <Search aria-hidden className="size-5.5" strokeWidth={1.8} />
         </Link>
-        <div className="w-26">
+        <div className="w-auto">
           <SegmentedControl
             label="보기"
             options={VIEWS}
