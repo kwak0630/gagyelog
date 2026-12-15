@@ -25,6 +25,12 @@
   --pt-coral: #c4374d;
   --pt-charcoal: #33363b;
 
+  /* 화면 설정의 테마 미리보기. 지금 테마와 상관없이 라이트·다크 모습을 그린다. */
+  --preview-light-bg: #f3f4f8;
+  --preview-light-surface: #ffffff;
+  --preview-dark-bg: #0d0e12;
+  --preview-dark-surface: #1f222a;
+
   /* 현재 포인트 색 (기본 mustard) */
   --primary: var(--pt-mustard);
   --primary-ink: #14151a;
