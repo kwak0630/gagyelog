@@ -1,5 +1,3 @@
-import { MessageSquareText } from 'lucide-react'
-import { Link } from 'react-router'
 import { useState } from 'react'
 import { SummaryCard } from '@/components/common/SummaryCard'
 import { ListCard } from '@/components/common/TransactionRow'
@@ -36,17 +34,6 @@ export function HomePage() {
             {monthStartDay === 1 ? '개인 가계부' : formatPeriod(period)}
           </p>
         </div>
-        <Link
-          to="/more/messages"
-          aria-label="결제 문자 가져오기"
-          className="ml-auto grid size-tap place-items-center rounded-md text-ink-muted"
-        >
-          <MessageSquareText
-            aria-hidden
-            className="size-5.5"
-            strokeWidth={1.8}
-          />
-        </Link>
       </header>
 
       <InstallGuide />
