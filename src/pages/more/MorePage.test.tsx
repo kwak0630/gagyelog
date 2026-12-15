@@ -40,7 +40,7 @@ it('이름을 바꾸면 홈의 이니셜도 바뀐다', async () => {
   )
   const sheet = within(await screen.findByRole('dialog', { name: '프로필' }))
   await userEvent.type(
-    await sheet.findByRole('textbox', { name: '이름' }),
+    await sheet.findByRole('textbox', { name: '닉네임' }),
     ' 소형 ',
   )
   await userEvent.click(sheet.getByRole('button', { name: '저장' }))

@@ -22,15 +22,24 @@ interface AvatarProps extends VariantProps<typeof avatarVariants> {
   imageUrl?: string
   /** DB에 저장한 사진. imageUrl보다 먼저 쓴다. */
   image?: Blob
+  /** 사진 둘레에 포인트 색 고리를 두를지 */
+  ring?: boolean
 }
 
-export function Avatar({ name, imageUrl, image, size }: AvatarProps) {
+export function Avatar({
+  name,
+  imageUrl,
+  image,
+  size,
+  ring = true,
+}: AvatarProps) {
   const label = name ? `${name} 프로필` : '프로필'
   const className = avatarVariants({ size })
 
   const imageClass = cn(
     className,
-    'object-cover ring-2 ring-primary ring-offset-2 ring-offset-bg',
+    'object-cover',
+    ring && 'ring-2 ring-primary ring-offset-2 ring-offset-bg',
   )
 
   if (image) {

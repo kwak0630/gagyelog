@@ -39,9 +39,9 @@ export function MorePage() {
         className="flex min-h-tap-lg w-full items-center gap-3 rounded-lg bg-surface px-4 py-2 text-left"
         onClick={() => setProfileOpen(true)}
       >
-        <ProfileAvatar />
+        <ProfileAvatar ring={false} />
         <span className="min-w-0 flex-1 break-words">
-          {name || '이름을 정해 주세요'}
+          {name || '닉네임을 정해 주세요'}
         </span>
         <span className="shrink-0 text-label text-ink-muted">프로필 수정</span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted" />

@@ -92,7 +92,7 @@ function ProfileForm({ profile, onClose }: ProfileFormProps) {
             variant="secondary"
             onClick={() => fileInput.current?.click()}
           >
-            사진 고르기
+            {image || avatar ? '사진 수정' : '사진 추가'}
           </Button>
           {(image ?? avatar) && (
             <Button
@@ -102,7 +102,7 @@ function ProfileForm({ profile, onClose }: ProfileFormProps) {
                 setAvatar(undefined)
               }}
             >
-              사진 빼기
+              사진 삭제
             </Button>
           )}
         </div>
@@ -143,14 +143,14 @@ function ProfileForm({ profile, onClose }: ProfileFormProps) {
             />
           </>
         )}
-        <Field label="이름">
+        <Field label="닉네임">
           <input
             type="text"
             className="field-input"
             autoComplete="off"
             enterKeyHint="done"
             maxLength={20}
-            placeholder="가계부에 보일 이름"
+            placeholder="가계부에 보일 닉네임"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
