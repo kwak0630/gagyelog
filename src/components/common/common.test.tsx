@@ -116,3 +116,10 @@ it('BottomSheet는 포커스를 가두고 ESC로 닫으면 연 버튼으로 돌�
 function activeElement() {
   return document.activeElement as HTMLElement | null
 }
+
+it('cn은 버튼 글자 크기와 글자색을 함께 둔다', async () => {
+  const { cn } = await import('@/lib/utils')
+  expect(cn('text-button text-primary-ink rounded-button rounded-md')).toBe(
+    'text-button text-primary-ink rounded-md',
+  )
+})

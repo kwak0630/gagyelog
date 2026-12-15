@@ -53,9 +53,9 @@ export function ChoiceGroup<T extends string>({
           <label
             key={option.value}
             className={cn(
-              'relative flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center has-focus-visible:focus-ring',
+              'relative flex min-h-control min-w-control shrink-0 cursor-pointer items-center justify-center has-focus-visible:focus-ring',
               variant === 'chip'
-                ? 'gap-1.5 rounded-md bg-surface-muted px-3 text-label whitespace-nowrap'
+                ? 'gap-1.5 rounded-button bg-surface-muted px-3 text-[0.8125rem] whitespace-nowrap'
                 : 'group rounded-full',
               variant === 'chip' &&
                 option.value === value &&

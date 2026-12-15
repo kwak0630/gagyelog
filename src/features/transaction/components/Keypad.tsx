@@ -58,7 +58,7 @@ export function Keypad({ hasDecimal, onPress }: KeypadProps) {
             }
             onClick={() => onPress(key)}
             className={cn(
-              'grid min-h-tap-lg touch-manipulation place-items-center rounded-md text-title font-medium tabular-nums active:bg-surface-muted',
+              'grid min-h-tap-lg touch-manipulation place-items-center rounded-button text-title font-medium tabular-nums active:bg-surface-muted',
               special && 'bg-surface-muted active:brightness-95',
             )}
           >

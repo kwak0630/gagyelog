@@ -21,13 +21,13 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex rounded-md bg-surface-muted p-1"
+      className="flex rounded-button bg-surface-muted p-1"
     >
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
-            'relative flex min-h-tap flex-1 cursor-pointer items-center justify-center rounded-sm px-2 text-label text-ink-muted has-focus-visible:focus-ring',
+            'relative flex min-h-control flex-1 cursor-pointer items-center justify-center rounded-button-inner px-2 text-[0.8125rem] text-ink-muted has-focus-visible:focus-ring',
             option.value === value &&
               'bg-primary font-semibold text-primary-ink',
           )}

@@ -33,7 +33,8 @@
   /* 현재 포인트 색 (기본 mustard) */
   --primary: var(--pt-mustard);
   --primary-ink: #14151a;
-  --primary-text: #8b5a00;
+  /* 사용자 요청: 갈색 대신 짙은 회색 */
+  --primary-text: #222222;
   /* 사용자 선택: 눈에 덜 띄는 연회색. 흰 바탕 대비가 낮다(1.4:1). */
   --focus: #dddddd;
   --focus-inner: transparent;

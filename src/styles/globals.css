@@ -28,6 +28,8 @@
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
   --text-body--font-weight: 400;
+  --text-button: 0.9375rem;
+  --text-button--line-height: 1.375rem;
   --text-label: 0.875rem;
   --text-label--line-height: 1.25rem;
   --text-label--font-weight: 500;
@@ -39,6 +41,9 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+  /* 버튼·칩·세그먼트·키패드(사용자 요청) */
+  --radius-button: 6px;
+  --radius-button-inner: 4px;
 
   --spacing-tap-min: 44px;
   --spacing-tap-lg: 56px;
@@ -51,6 +56,9 @@
 
   /* 현재 글자 크기에 맞는 터치 영역: 기본 44px, 큰글씨 모드 56px */
   --spacing-tap: var(--tap);
+  /* 버튼·칩·세그먼트 높이: 기본보다 4px 낮게(사용자 요청). 보통 44px, 작게 40px, 큰글씨 52px */
+  --spacing-button: calc(max(3rem, var(--tap)) - 4px);
+  --spacing-control: calc(var(--tap) - 4px);
 
   --shadow-fab: var(--elevation-fab);
   --shadow-sheet: var(--elevation-sheet);
