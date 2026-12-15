@@ -27,5 +27,7 @@ export default defineConfig({
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // .env.local의 서버 키가 들어가 실제 서버에 익명 사용자를 만들지 않게 비운다.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
   },
 })

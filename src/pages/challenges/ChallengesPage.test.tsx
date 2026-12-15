@@ -73,7 +73,7 @@ function renderApp(path: string) {
 }
 
 it('챌린지를 만들면 주 시작 요일에 맞춘 이번 주와 목표로 만들고 자세히로 간다', async () => {
-  const router = renderApp('/more/challenges')
+  const router = renderApp('/challenges')
   expect(
     await screen.findByText(/아직 함께하는 챌린지가 없어요/),
   ).toBeInTheDocument()
@@ -90,7 +90,7 @@ it('챌린지를 만들면 주 시작 요일에 맞춘 이번 주와 목표로 �
     sheet.getByRole('button', { name: '만들고 초대 코드 받기' }),
   )
   await waitFor(() =>
-    expect(router.state.location.pathname).toBe('/more/challenges/c1'),
+    expect(router.state.location.pathname).toBe('/challenges/c1'),
   )
   const settings = await db.settings.toArray()
   const monday = settings[0]?.weekStart === 0 ? '2026-12-13' : '2026-12-14'
@@ -105,7 +105,7 @@ it('챌린지를 만들면 주 시작 요일에 맞춘 이번 주와 목표로 �
 })
 
 it('참여에 실패하면 서버가 알려 준 이유를 보여 준다', async () => {
-  renderApp('/more/challenges')
+  renderApp('/challenges')
   await userEvent.click(
     await screen.findByRole('button', { name: '초대 코드로 참여' }),
   )
@@ -150,7 +150,7 @@ it('자세히에는 내 남은 돈과 친구의 비율·분류만 보이고, 내
     photoIds: [],
     source: 'manual',
   })
-  renderApp('/more/challenges/c1')
+  renderApp('/challenges/c1')
 
   expect(await screen.findByText('18,000원 남았어요')).toBeInTheDocument()
   const people = within(screen.getByRole('region', { name: '함께하는 사람' }))
@@ -183,4 +183,39 @@ it('홈에 진행 중인 챌린지 링을 나부터 보여 준다', async () => 
     '민지 94%',
   ])
   expect(card.getByText(/30,000원|3만원/)).toBeInTheDocument()
+})
+
+it('진행 중인 챌린지가 있을 때만 탭바에 챌린지 탭이 생기고, 챌린지에서는 더보기가 켜지지 않는다', async () => {
+  renderApp('/')
+  await screen.findByRole('heading', { name: '12월' })
+  const nav = () => within(screen.getByRole('navigation', { name: '주 메뉴' }))
+  expect(nav().queryByRole('link', { name: '챌린지' })).toBeNull()
+  expect(nav().getAllByRole('link')).toHaveLength(5)
+})
+
+it('챌린지 탭을 누르면 챌린지가 켜지고 더보기는 꺼진다', async () => {
+  api.challenges = [CHALLENGE]
+  renderApp('/')
+  const nav = within(await screen.findByRole('navigation', { name: '주 메뉴' }))
+  const tab = await nav.findByRole('link', { name: '챌린지' })
+  expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    '홈',
+    '가계부',
+    '통계',
+    '자산',
+    '챌린지',
+    '더보기',
+  ])
+  await userEvent.click(tab)
+  expect(tab).toHaveAttribute('aria-current', 'page')
+  expect(nav.getByRole('link', { name: '더보기' })).not.toHaveAttribute(
+    'aria-current',
+  )
+})
+
+it('처음 보낸 초대 글의 옛 주소는 새 주소로 옮긴다', async () => {
+  const router = renderApp('/more/challenges/c1')
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe('/challenges/c1'),
+  )
 })

@@ -58,7 +58,7 @@ export function ChallengeList() {
             return (
               <li key={challenge.id}>
                 <Link
-                  to={`/more/challenges/${challenge.id}`}
+                  to={`/challenges/${challenge.id}`}
                   className="flex min-h-tap-lg items-center gap-3 py-3"
                 >
                   <ProgressRing

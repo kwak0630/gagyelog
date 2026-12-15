@@ -141,6 +141,10 @@ export function ComponentsPage() {
         <Fab onClick={openSheet} />
       </div>
       <TabBar />
+      <p className="text-caption text-ink-muted">
+        친구와 챌린지를 하고 있을 때
+      </p>
+      <TabBar hasChallenge />
 
       <Toaster />
       <BottomSheet

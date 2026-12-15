@@ -50,5 +50,7 @@ export default defineConfig({
     // 대비 테스트가 토큰 값을 읽을 수 있게 한다(기본은 CSS를 비운다).
     css: { include: /tokens\.css/ },
     setupFiles: './src/test/setup.ts',
+    // 내 컴퓨터의 .env.local에 서버 키가 있어도 테스트는 실제 서버에 닿지 않게 비운다.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
   },
 })

@@ -6,7 +6,7 @@ export function ChallengeDetailPage() {
   const { id = '' } = useParams()
   return (
     <div className="space-y-4">
-      <PageHeader title="챌린지" backTo="/more/challenges" />
+      <PageHeader title="챌린지" backTo="/challenges" />
       <ChallengeDetail id={id} />
     </div>
   )

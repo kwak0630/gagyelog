@@ -82,7 +82,7 @@ export function CreateChallengeSheet({ open, onOpenChange }: SheetProps) {
   const name = (nickname ?? defaultNickname).trim()
   const { error, setError, isBusy, submit } = useSubmit((id) => {
     onOpenChange(false)
-    void navigate(`/more/challenges/${id}`)
+    void navigate(`/challenges/${id}`)
   })
 
   function save() {
@@ -150,7 +150,7 @@ export function JoinChallengeSheet({ open, onOpenChange }: SheetProps) {
   const name = (nickname ?? defaultNickname).trim()
   const { error, setError, isBusy, submit } = useSubmit((id) => {
     onOpenChange(false)
-    void navigate(`/more/challenges/${id}`)
+    void navigate(`/challenges/${id}`)
   })
 
   function join() {

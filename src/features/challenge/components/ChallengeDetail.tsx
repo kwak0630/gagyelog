@@ -84,7 +84,7 @@ function Detail({
   )
 
   async function share() {
-    const text = `가계log에서 "${challenge.title}" 챌린지 같이 해요! 초대 코드: ${challenge.code}\nhttps://gagyelog.vercel.app/more/challenges`
+    const text = `가계log에서 "${challenge.title}" 챌린지 같이 해요! 초대 코드: ${challenge.code}\nhttps://gagyelog.vercel.app/challenges`
     try {
       if (navigator.share) await navigator.share({ text })
       else {
@@ -102,7 +102,7 @@ function Detail({
       await leaveChallenge(challenge.id)
       await queryClient.invalidateQueries({ queryKey: CHALLENGES_KEY })
       showToast('챌린지에서 나왔어요.')
-      void navigate('/more/challenges')
+      void navigate('/challenges')
     } catch (e) {
       showToast(e instanceof Error ? e.message : '나가지 못했어요.')
     }

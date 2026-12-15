@@ -113,3 +113,11 @@ export function useChallengeSync(today: DateString) {
     }
   }, [active, data, userId, queryClient])
 }
+
+/** 오늘 진행 중인 챌린지가 하나라도 있는지(탭바에 챌린지 탭을 보일지) */
+export function useHasActiveChallenge(today: DateString): boolean {
+  const { data } = useChallenges()
+  return (data ?? []).some(
+    ({ startDate, endDate }) => startDate <= today && endDate >= today,
+  )
+}

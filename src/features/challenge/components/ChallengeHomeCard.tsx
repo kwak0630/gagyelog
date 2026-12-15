@@ -34,7 +34,7 @@ function ActiveChallenges() {
             className="rounded-lg bg-surface p-4"
           >
             <Link
-              to={`/more/challenges/${challenge.id}`}
+              to={`/challenges/${challenge.id}`}
               className="mb-3 flex min-h-tap items-center justify-between gap-3"
             >
               <span className="min-w-0">
