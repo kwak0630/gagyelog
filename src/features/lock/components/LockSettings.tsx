@@ -104,7 +104,7 @@ export function LockSettings() {
     <div className="space-y-4">
       <section className="space-y-3 rounded-lg bg-surface p-4">
         <p className="text-label text-ink-muted">
-          앱을 열 때와 1분 넘게 다른 앱에 있다 돌아올 때 잠가요. 이 기기에만
+          앱을 열 때와 5분 넘게 다른 앱에 있다 돌아올 때 잠가요. 이 기기에만
           적용되고 백업에는 들어가지 않아요. 비밀번호를 잊으면 열 수 없으니 꼭
           기억해 주세요.
         </p>

@@ -13,7 +13,7 @@ export interface LockConfig {
 export const LOCK_KEY = 'gagyelog:lock'
 export const PIN_LENGTH = 4
 /** 이만큼 넘게 다른 앱에 있다 돌아오면 다시 잠근다. */
-export const LOCK_AFTER_MS = 60_000
+export const LOCK_AFTER_MS = 5 * 60_000
 /** 비밀번호를 이만큼 틀리면 잠시 기다리게 한다. */
 export const MAX_ATTEMPTS = 5
 export const WAIT_MS = 30_000

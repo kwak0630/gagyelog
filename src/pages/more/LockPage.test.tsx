@@ -55,7 +55,7 @@ it('비밀번호를 두 번 눌러 잠금을 켜고, 잠기면 비밀번호로 �
   expect(screen.queryByRole('dialog', { name: '앱 잠금' })).toBeNull()
 })
 
-it('다른 앱에 가면 가리고, 1분 안에 오면 그냥 열고 넘으면 잠근다', async () => {
+it('다른 앱에 가면 가리고, 5분 안에 오면 그냥 열고 넘으면 잠근다', async () => {
   const { createLockConfig, writeLockConfig } =
     await import('@/features/lock/lib/lockConfig')
   writeLockConfig(await createLockConfig('1234'))
@@ -67,12 +67,12 @@ it('다른 앱에 가면 가리고, 1분 안에 오면 그냥 열고 넘으면 �
   expect(screen.getByRole('dialog', { name: '앱 잠금' })).toHaveTextContent(
     '가계log',
   )
-  vi.setSystemTime(new Date(2026, 11, 15, 12, 0, 30))
+  vi.setSystemTime(new Date(2026, 11, 15, 12, 4))
   setVisibility('visible')
   expect(screen.queryByRole('dialog', { name: '앱 잠금' })).toBeNull()
 
   setVisibility('hidden')
-  vi.setSystemTime(new Date(2026, 11, 15, 12, 5))
+  vi.setSystemTime(new Date(2026, 11, 15, 12, 10))
   setVisibility('visible')
   expect(screen.getByRole('dialog', { name: '앱 잠금' })).toHaveTextContent(
     '비밀번호를 눌러 주세요',

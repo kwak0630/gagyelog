@@ -14,7 +14,7 @@ import {
 import { useLockStore } from '../lib/lockStore'
 
 /**
- * 잠금을 켜 두면 앱을 열 때와 1분 넘게 다른 앱에 있다 돌아올 때 잠근다.
+ * 잠금을 켜 두면 앱을 열 때와 5분 넘게 다른 앱에 있다 돌아올 때 잠근다.
  * 다른 앱으로 가는 순간에는 앱 전환 화면에 장부가 보이지 않게 바로 가린다.
  */
 export function LockGate() {
