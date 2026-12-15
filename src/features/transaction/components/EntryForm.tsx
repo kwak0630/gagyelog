@@ -1,4 +1,11 @@
-import { useState, type KeyboardEvent } from 'react'
+import {
+  createElement,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
+import { ChoiceGroup } from '@/components/common/ChoiceGroup'
 import { CheckField, Field } from '@/components/common/FormField'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { Button } from '@/components/ui/button'
@@ -7,6 +14,7 @@ import { getMinorDigits } from '@/domain/fx'
 import type { Account, Category, Transaction } from '@/domain/model'
 import { useFxRate } from '@/features/fx'
 import { REPEAT_OPTIONS } from '@/features/recurring'
+import { getIcon } from '@/lib/icons'
 import { showUndoToast } from '@/lib/toast'
 import { useToday } from '@/lib/useToday'
 import {
@@ -19,6 +27,7 @@ import {
   type EntryDraft,
   type EntryKind,
 } from '../lib/entryDraft'
+import { keepDraft } from '../lib/draftMemory'
 import { removeEntry, saveEntry, type EntryTarget } from '../lib/saveEntry'
 import { getSuggestions } from '../lib/suggest'
 import { AmountPanel } from './AmountPanel'
@@ -32,6 +41,8 @@ const KIND_OPTIONS: { value: EntryKind; label: string }[] = [
 
 interface EntryFormProps {
   initialDraft: EntryDraft
+  /** 닫았던 초안을 이어 적을 때, 새로 쓰기를 누르면 쓸 빈 초안 */
+  freshDraft?: EntryDraft
   target: EntryTarget
   accounts: Account[]
   /** 카드로 분류된 계좌의 id */
@@ -44,6 +55,7 @@ interface EntryFormProps {
 
 export function EntryForm({
   initialDraft,
+  freshDraft,
   target,
   accounts,
   cardIds,
@@ -54,6 +66,18 @@ export function EntryForm({
   const [draft, setDraft] = useState(initialDraft)
   const [error, setError] = useState('')
   const [isSaving, setSaving] = useState(false)
+  const [isResumed, setResumed] = useState(Boolean(freshDraft))
+
+  // 새 내역을 저장하지 않고 닫으면 남겨 둔다. 저장하면 비운다.
+  const latest = useRef(draft)
+  const isSaved = useRef(false)
+  useEffect(() => {
+    latest.current = draft
+  }, [draft])
+  useEffect(() => {
+    if (target.type !== 'new') return
+    return () => keepDraft(isSaved.current ? undefined : latest.current)
+  }, [target.type])
 
   const isTransfer = draft.kind === 'transfer'
   const isRule = target.type === 'rule'
@@ -161,8 +185,13 @@ export function EntryForm({
         today,
       })
       showUndoToast(target.type === 'new' ? '저장했어요.' : '고쳤어요.', undo)
-      if (andContinue) setDraft(nextDraft)
-      else onClose()
+      setResumed(false)
+      if (andContinue) {
+        setDraft(nextDraft)
+      } else {
+        isSaved.current = true
+        onClose()
+      }
     })
   }
 
@@ -178,6 +207,20 @@ export function EntryForm({
 
   return (
     <div className="space-y-3" onKeyDown={handleKeyDown}>
+      {isResumed && freshDraft && (
+        <p className="flex items-center justify-between gap-3 rounded-md bg-surface-muted py-1 pr-1 pl-3 text-label">
+          닫기 전에 적던 내용이에요.
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setDraft(freshDraft)
+              setResumed(false)
+            }}
+          >
+            새로 쓰기
+          </Button>
+        </p>
+      )}
       <SegmentedControl
         label="거래 종류"
         options={KIND_OPTIONS}
@@ -203,8 +246,8 @@ export function EntryForm({
         onRateChange={(fixedRate) => update({ fixedRate })}
       />
 
-      <div className="divide-y divide-line border-y border-line">
-        <div className="flex flex-wrap">
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
           <Field label={isRule ? '다음 날짜' : '날짜'} className="min-w-52">
             <input
               type="date"
@@ -217,7 +260,7 @@ export function EntryForm({
             <input
               type="time"
               aria-label="시각"
-              className="min-h-tap shrink-0 bg-transparent"
+              className="field-input flex-none"
               value={draft.time}
               onChange={(e) => update({ time: e.target.value })}
             />
@@ -239,7 +282,7 @@ export function EntryForm({
           {suggestions.length > 0 && (
             <ul
               aria-label="전에 적은 내용"
-              className="flex gap-2 overflow-x-auto pb-2"
+              className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-2"
             >
               {suggestions.map((item) => (
                 <li key={item.id} className="shrink-0">
@@ -269,26 +312,36 @@ export function EntryForm({
         </div>
 
         {!isTransfer && (
-          <Field label="분류">
-            <select
-              className={inputClass}
-              value={draft.categoryId}
-              onChange={(e) => update({ categoryId: e.target.value })}
-            >
-              <option value="">분류 없음</option>
-              {categories
+          <ChoiceGroup
+            legend="분류"
+            scroll
+            options={[
+              // 기본값이라 맨 앞에 둔다. 끝에 두면 처음부터 줄 끝으로 밀려 분류가 가려진다.
+              { value: '', label: '없음' },
+              ...categories
                 .filter(
                   ({ id, kind, deletedAt }) =>
                     kind === draft.kind &&
                     (!deletedAt || id === draft.categoryId),
                 )
-                .map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-            </select>
-          </Field>
+                .map(({ id, name, icon }) => ({
+                  value: id,
+                  label: name,
+                  content: (
+                    <>
+                      {createElement(getIcon(icon), {
+                        'aria-hidden': true,
+                        className: 'size-4',
+                        strokeWidth: 1.8,
+                      })}
+                      {name}
+                    </>
+                  ),
+                })),
+            ]}
+            value={draft.categoryId}
+            onChange={(categoryId) => update({ categoryId })}
+          />
         )}
 
         <AccountField
@@ -329,11 +382,11 @@ export function EntryForm({
       </div>
 
       {/* 가끔 쓰는 칸은 접어서 키패드가 한 화면에 들어오게 한다. */}
-      <details open={hasDetails} className="border-b border-line">
+      <details open={hasDetails}>
         <summary className="min-h-tap cursor-pointer content-center text-label text-ink-muted">
           더 적기 (메모, 태그{target.type !== 'transaction' && ', 반복'})
         </summary>
-        <div className="divide-y divide-line">
+        <div className="space-y-2">
           <Field label="메모">
             <input
               type="text"
@@ -430,7 +483,7 @@ export function EntryForm({
   )
 }
 
-const inputClass = 'min-h-tap w-full min-w-0 flex-1 bg-transparent'
+const inputClass = 'field-input'
 
 interface AccountFieldProps {
   label: string
@@ -440,27 +493,16 @@ interface AccountFieldProps {
 }
 
 function AccountField({ label, accounts, value, onChange }: AccountFieldProps) {
+  const usable = accounts.filter(
+    ({ id, isHidden, deletedAt }) => (!isHidden && !deletedAt) || id === value,
+  )
   return (
-    <Field label={label}>
-      <select
-        className={inputClass}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="" disabled>
-          골라 주세요
-        </option>
-        {accounts
-          .filter(
-            ({ id, isHidden, deletedAt }) =>
-              (!isHidden && !deletedAt) || id === value,
-          )
-          .map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-      </select>
-    </Field>
+    <ChoiceGroup
+      legend={label}
+      scroll
+      options={usable.map(({ id, name }) => ({ value: id, label: name }))}
+      value={value}
+      onChange={onChange}
+    />
   )
 }

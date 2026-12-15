@@ -13,6 +13,7 @@ import {
   draftFromTransaction,
   type EntryDraft,
 } from '../lib/entryDraft'
+import { takeKeptDraft } from '../lib/draftMemory'
 import type { EntryTarget } from '../lib/saveEntry'
 import { AdjustmentDetail } from './AdjustmentDetail'
 import { EntryForm } from './EntryForm'
@@ -71,6 +72,7 @@ function EntryLoader({ target, onClose }: EntryLoaderProps) {
       {...options}
       target={entry.target}
       initialDraft={entry.draft}
+      freshDraft={entry.freshDraft}
       onClose={onClose}
     />
   )
@@ -104,7 +106,13 @@ async function loadEntry(sheetTarget: EntrySheetTarget) {
 }
 
 type LoadedEntry =
-  | { type: 'form'; target: EntryTarget; draft: EntryDraft }
+  | {
+      type: 'form'
+      target: EntryTarget
+      draft: EntryDraft
+      /** 닫았던 초안을 이어 적으면 새로 쓸 때의 초안 */
+      freshDraft?: EntryDraft
+    }
   | { type: 'adjustment'; transaction: Transaction }
 
 async function loadDraft(
@@ -113,12 +121,22 @@ async function loadDraft(
   history: Transaction[],
 ): Promise<LoadedEntry | undefined> {
   switch (sheetTarget.type) {
-    case 'new':
+    case 'new': {
+      const fresh = createNewDraft(accounts, history, sheetTarget)
+      const kept = sheetTarget.transfer ? undefined : takeKeptDraft()
+      if (!kept) return { type: 'form', target: { type: 'new' }, draft: fresh }
       return {
         type: 'form',
         target: { type: 'new' },
-        draft: createNewDraft(accounts, history, sheetTarget),
+        // 달력의 날짜나 계좌 화면에서 열었으면 그 값은 새로 따른다.
+        draft: {
+          ...kept,
+          ...(sheetTarget.date && { date: fresh.date, time: fresh.time }),
+          ...(sheetTarget.accountId && { accountId: fresh.accountId }),
+        },
+        freshDraft: fresh,
       }
+    }
     case 'transaction': {
       const transaction = await db.transactions.get(sheetTarget.id)
       if (!transaction) return undefined

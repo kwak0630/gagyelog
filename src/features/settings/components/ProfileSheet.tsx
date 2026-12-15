@@ -120,7 +120,7 @@ function ProfileForm({ profile, onClose }: ProfileFormProps) {
         />
       </div>
 
-      <div className="divide-y divide-line border-y border-line">
+      <div className="space-y-2">
         {image && (
           <>
             <Slider
@@ -146,7 +146,7 @@ function ProfileForm({ profile, onClose }: ProfileFormProps) {
         <Field label="이름">
           <input
             type="text"
-            className="min-h-tap w-full min-w-0 flex-1 bg-transparent"
+            className="field-input"
             autoComplete="off"
             enterKeyHint="done"
             maxLength={20}

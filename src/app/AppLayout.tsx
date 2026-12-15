@@ -7,6 +7,7 @@ import { useRecurringSync } from '@/features/recurring'
 import { EntrySheet } from '@/features/transaction'
 import { useToday } from '@/lib/useToday'
 import { useUiStore } from '@/stores/uiStore'
+import { useHideOnScroll } from './useHideOnScroll'
 import { useMaintenance } from './useMaintenance'
 
 export function AppLayout() {
@@ -27,6 +28,7 @@ export function AppLayout() {
   useRecurringSync(today)
   useMaintenance(today)
   usePwa()
+  const isFabHidden = useHideOnScroll()
 
   return (
     <>
@@ -39,6 +41,7 @@ export function AppLayout() {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl flex-col gap-3 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] *:pointer-events-auto">
         <div className="mr-1 self-end">
           <Fab
+            isHidden={isFabHidden}
             label={date && `${Number(date.slice(8))}일에 내역 추가`}
             onClick={() => openEntrySheet({ type: 'new', date, accountId })}
           />

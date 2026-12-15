@@ -11,6 +11,7 @@ import { toDateString } from '@/domain/date'
 import type { Transaction } from '@/domain/model'
 import { makeTemplate, makeTransaction } from '@/domain/testing'
 import { toastManager } from '@/lib/toast'
+import { keepDraft } from '../lib/draftMemory'
 import { useUiStore } from '@/stores/uiStore'
 
 const today = toDateString(new Date())
@@ -43,6 +44,7 @@ beforeEach(async () => {
   // 스토어는 테스트 사이에 이어지므로 처음 상태로 되돌린다.
   useUiStore.setState(useUiStore.getInitialState())
   toastManager.close()
+  keepDraft(undefined)
   await resetDatabase()
 })
 
@@ -59,9 +61,10 @@ it('키패드로 적어 저장하면 홈에 나타나고 되돌릴 수 있다', 
     '= 9,500원',
   )
   await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '점심')
-  await userEvent.selectOptions(
-    sheet.getByRole('combobox', { name: '분류' }),
-    '식비',
+  await userEvent.click(
+    within(sheet.getByRole('group', { name: '분류' })).getByRole('radio', {
+      name: '식비',
+    }),
   )
   await userEvent.click(sheet.getByRole('button', { name: '저장' }))
 
@@ -73,6 +76,32 @@ it('키패드로 적어 저장하면 홈에 나타나고 되돌릴 수 있다', 
   await userEvent.click(screen.getByRole('button', { name: '되돌리기' }))
   await waitFor(() => expect(row).not.toBeInTheDocument())
   expect(await db.transactions.count()).toBe(0)
+})
+
+it('저장하지 않고 닫으면 다시 열 때 이어서 적고, 새로 쓸 수도 있다', async () => {
+  renderApp()
+  let sheet = await openSheet()
+  await userEvent.click(sheet.getByRole('button', { name: '7' }))
+  await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '빵')
+  await userEvent.click(sheet.getByRole('button', { name: '닫기' }))
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  )
+
+  sheet = await openSheet()
+  expect(sheet.getByRole('textbox', { name: '내용' })).toHaveValue('빵')
+  expect(sheet.getByRole('status', { name: '금액' })).toHaveTextContent('7원')
+  await userEvent.click(sheet.getByRole('button', { name: '새로 쓰기' }))
+  expect(sheet.getByRole('textbox', { name: '내용' })).toHaveValue('')
+  await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '우유')
+  await userEvent.click(sheet.getByRole('button', { name: '7' }))
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  await screen.findByRole('button', { name: /우유/ })
+
+  // 저장한 뒤에는 빈 칸으로 연다.
+  sheet = await openSheet()
+  expect(sheet.getByRole('textbox', { name: '내용' })).toHaveValue('')
+  expect(sheet.queryByRole('button', { name: '새로 쓰기' })).toBeNull()
 })
 
 it('금액 없이 저장하면 이유를 알려주고 저장하지 않는다', async () => {
@@ -105,15 +134,24 @@ it('전에 적은 내용을 고르면 분류와 계좌를 채운다', async () =
   await addTransaction({ content: '지하철', categoryId: food.id, amount: 1 })
   renderApp()
   const sheet = await openSheet()
-  await userEvent.selectOptions(
-    sheet.getByRole('combobox', { name: '결제수단' }),
-    cash.id,
+  await userEvent.click(
+    within(sheet.getByRole('group', { name: '결제수단' })).getByRole('radio', {
+      name: cash.name,
+    }),
   )
   await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '지하')
   await userEvent.click(sheet.getByRole('button', { name: '지하철' }))
   expect(sheet.getByRole('textbox', { name: '내용' })).toHaveValue('지하철')
-  expect(sheet.getByRole('combobox', { name: '분류' })).toHaveValue(food.id)
-  expect(sheet.getByRole('combobox', { name: '결제수단' })).toHaveValue(bank.id)
+  expect(
+    within(sheet.getByRole('group', { name: '분류' })).getByRole('radio', {
+      name: food.name,
+    }),
+  ).toBeChecked()
+  expect(
+    within(sheet.getByRole('group', { name: '결제수단' })).getByRole('radio', {
+      name: bank.name,
+    }),
+  ).toBeChecked()
 })
 
 it('홈의 내역을 눌러 고치고, 되돌리면 원래대로 돌아온다', async () => {

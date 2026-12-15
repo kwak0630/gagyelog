@@ -127,9 +127,10 @@ it('기본 통화가 있는 계좌에서 적으면 그 통화로 시작한다', 
   const sheet = within(await screen.findByRole('dialog', { name: '직접 입력' }))
   const currency = await sheet.findByRole('combobox', { name: '통화' })
   expect(currency).toHaveValue('USD')
-  await userEvent.selectOptions(
-    sheet.getByRole('combobox', { name: '결제수단' }),
-    '주거래 통장',
+  await userEvent.click(
+    within(sheet.getByRole('group', { name: '결제수단' })).getByRole('radio', {
+      name: '주거래 통장',
+    }),
   )
   expect(currency).toHaveValue('KRW')
 })

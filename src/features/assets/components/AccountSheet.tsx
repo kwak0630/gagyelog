@@ -153,7 +153,7 @@ function AccountForm({
 
   return (
     <div className="space-y-3">
-      <div className="divide-y divide-line border-y border-line">
+      <div className="space-y-2">
         <Field label="종류">
           <select
             className={inputClass}
@@ -279,7 +279,7 @@ function AccountForm({
   )
 }
 
-const inputClass = 'min-h-tap w-full min-w-0 flex-1 bg-transparent'
+const inputClass = 'field-input'
 
 interface DayFieldProps {
   label: string

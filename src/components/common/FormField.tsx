@@ -8,7 +8,7 @@ interface FieldProps {
   children: ReactNode
 }
 
-/** 이름표가 왼쪽에 있는 한 줄짜리 입력 칸 */
+/** 이름표가 왼쪽에 있는 한 줄짜리 입력 칸. 입력 요소에는 field-input을 준다. */
 export function Field({ label, className, children }: FieldProps) {
   return (
     <label className={cn('flex min-w-0 flex-1 items-center gap-3', className)}>

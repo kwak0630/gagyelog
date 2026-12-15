@@ -116,11 +116,11 @@ function CategoryForm({ kind, category, onClose }: CategoryFormProps) {
 
   return (
     <div className="space-y-4">
-      <div className="border-y border-line">
+      <div className="space-y-2">
         <Field label="이름">
           <input
             type="text"
-            className="min-h-tap w-full min-w-0 flex-1 bg-transparent"
+            className="field-input"
             autoComplete="off"
             enterKeyHint="done"
             maxLength={12}

@@ -31,10 +31,12 @@ export async function addExpense(
   for (const key of amount)
     await sheet.getByRole('button', { name: key, exact: true }).click()
   await sheet.getByRole('textbox', { name: '내용' }).fill(content)
-  if (category)
-    await sheet
-      .getByRole('combobox', { name: '분류' })
-      .selectOption({ label: category })
+  if (category) {
+    // 라디오는 눈에 보이지 않아서 사람처럼 칩을 누른다.
+    const group = sheet.getByRole('group', { name: '분류' })
+    await group.locator('label', { hasText: category }).click()
+    await expect(group.getByRole('radio', { name: category })).toBeChecked()
+  }
   await sheet.getByRole('button', { name: '저장' }).click()
   await expect(sheet).toBeHidden()
 }

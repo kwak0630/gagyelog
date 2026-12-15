@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useCallback, useId, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 interface ChoiceGroupProps<T extends string> {
@@ -7,25 +7,50 @@ interface ChoiceGroupProps<T extends string> {
   options: readonly { value: T; label: string; content?: ReactNode }[]
   value: T
   onChange: (value: T) => void
+  /** 한 줄에 두고 옆으로 밀어 본다. 고른 것이 보이도록 처음에 그 자리로 옮긴다. */
+  scroll?: boolean
 }
 
-/** 여러 개 중 하나 고르기. 줄이 넘치면 다음 줄로 이어진다. */
+/** 여러 개 중 하나 고르기 */
 export function ChoiceGroup<T extends string>({
   legend,
   options,
   value,
   onChange,
+  scroll = false,
 }: ChoiceGroupProps<T>) {
   const name = useId()
+  // 처음 그릴 때만 옮긴다. 누를 때마다 옮기면 손가락 아래에서 칩이 움직인다.
+  const showChecked = useCallback(
+    (list: HTMLDivElement | null) => {
+      if (!list || !scroll) return
+      const checked = list.querySelector<HTMLElement>('label:has(:checked)')
+      if (checked) {
+        list.scrollLeft =
+          checked.offsetLeft - (list.clientWidth - checked.offsetWidth) / 2
+      }
+    },
+    [scroll],
+  )
+
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="mb-2 text-label text-ink-muted">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div
+        ref={showChecked}
+        className={cn(
+          'flex gap-2',
+          scroll
+            ? // 시트 가장자리까지 밀리도록 바깥 여백만큼 넓히고, 포커스 링이 잘리지 않게 위아래를 띄운다.
+              '-mx-4 overflow-x-auto overscroll-x-contain px-4 py-1 [scrollbar-width:none]'
+            : 'flex-wrap',
+        )}
+      >
         {options.map((option) => (
           <label
             key={option.value}
             className={cn(
-              'relative flex min-h-tap min-w-tap cursor-pointer items-center justify-center rounded-md bg-surface-muted px-3 text-label has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
+              'relative flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-surface-muted px-3 text-label whitespace-nowrap has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
               option.value === value && 'bg-primary text-primary-ink',
             )}
           >

@@ -67,8 +67,8 @@ it('분류를 만들면 입력 시트에서 고를 수 있다', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: '내역 추가' }))
   const entry = within(await screen.findByRole('dialog', { name: '직접 입력' }))
-  const category = await entry.findByRole('combobox', { name: '분류' })
+  const category = await entry.findByRole('group', { name: '분류' })
   expect(
-    within(category).getByRole('option', { name: '반려동물' }),
+    within(category).getByRole('radio', { name: '반려동물' }),
   ).toBeInTheDocument()
 })
