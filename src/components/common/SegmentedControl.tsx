@@ -26,12 +26,12 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="relative flex rounded-full bg-surface-muted py-1"
+      className="relative flex rounded-full bg-surface-muted py-0.5"
     >
       {/* 칸 너비가 모두 같아(flex-1) 칸 하나 크기로 만들고 순서만큼 옮긴다. */}
       <span
         aria-hidden
-        className="absolute inset-y-1 left-0 rounded-full bg-primary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+        className="absolute inset-y-0.5 left-0 rounded-full bg-primary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
         style={{
           width: `${100 / options.length}%`,
           transform: `translateX(${index * 100}%)`,
@@ -41,7 +41,8 @@ export function SegmentedControl<T extends string>({
         <label
           key={option.value}
           className={cn(
-            'relative flex min-h-control flex-1 cursor-pointer items-center justify-center rounded-full px-4 text-button text-ink-muted has-focus-visible:focus-ring motion-safe:transition-colors motion-safe:duration-300',
+            // 보이는 높이는 낮추고(탭 높이 − 8px), 누르는 영역은 위아래로 넓혀 탭 높이를 지킨다.
+            "relative flex min-h-[calc(var(--tap)-8px)] flex-1 cursor-pointer items-center justify-center rounded-full px-4 text-button before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] text-ink-muted has-focus-visible:focus-ring motion-safe:transition-colors motion-safe:duration-300",
             option.value === value && 'font-semibold text-primary-ink',
           )}
         >
