@@ -24,6 +24,7 @@ const SECTIONS = [
     links: [
       { to: '/more/ledger', label: '장부 설정' },
       { to: '/more/appearance', label: '화면 설정' },
+      { to: '/more/lock', label: '앱 잠금' },
     ],
   },
 ]

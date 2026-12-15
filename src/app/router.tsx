@@ -4,6 +4,7 @@ import { AssetsPage } from '@/pages/assets/AssetsPage'
 import { HomePage } from '@/pages/home/HomePage'
 import { LedgerPage } from '@/pages/ledger/LedgerPage'
 import { SearchPage } from '@/pages/ledger/SearchPage'
+import { LockPage } from '@/pages/more/LockPage'
 import { MessagesPage } from '@/pages/more/MessagesPage'
 import { AppearancePage } from '@/pages/more/AppearancePage'
 import { BackupPage } from '@/pages/more/BackupPage'
@@ -81,6 +82,7 @@ export const routes: RouteObject[] = [
           { path: '/more/ledger', Component: LedgerSettingsPage },
           { path: '/more/appearance', Component: AppearancePage },
           { path: '/more/messages', Component: MessagesPage },
+          { path: '/more/lock', Component: LockPage },
         ],
       },
       ...devRoutes,
