@@ -1,14 +1,17 @@
+import { ChevronDown } from 'lucide-react'
 import {
   createElement,
   useEffect,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
 } from 'react'
 import { ChoiceGroup } from '@/components/common/ChoiceGroup'
 import { CheckField, Field } from '@/components/common/FormField'
 import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { pressKey, type CalculatorKey } from '@/domain/calculator'
 import { getMinorDigits } from '@/domain/fx'
 import type { Account, Category, Transaction } from '@/domain/model'
@@ -68,6 +71,8 @@ export function EntryForm({
   const [error, setError] = useState('')
   const [isSaving, setSaving] = useState(false)
   const [isResumed, setResumed] = useState(Boolean(freshDraft))
+  // 키패드는 저장 버튼 위에 붙여 스크롤 없이 누른다. 새 내역은 열어 두고, 고칠 때는 닫아 둔다.
+  const [isKeypadOpen, setKeypadOpen] = useState(target.type === 'new')
 
   // 새 내역을 저장하지 않고 닫으면 남겨 둔다. 저장하면 비운다.
   const latest = useRef(draft)
@@ -129,6 +134,20 @@ export function EntryForm({
   }
 
   /** 실제 키보드로도 금액을 넣을 수 있다. 글자를 적는 칸에서는 끼어들지 않는다. */
+  /** 글자를 적는 칸을 누르면 키패드를 내려 휴대폰 자판에 자리를 내준다. */
+  function handleFocus(event: FocusEvent) {
+    const { target } = event
+    if (!(target instanceof HTMLElement) || target.closest('[data-amount]'))
+      return
+    if (
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      (target instanceof HTMLInputElement &&
+        !['radio', 'checkbox'].includes(target.type))
+    )
+      setKeypadOpen(false)
+  }
+
   function handleKeyDown(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const { target } = event
@@ -207,7 +226,7 @@ export function EntryForm({
   }
 
   return (
-    <div className="space-y-3" onKeyDown={handleKeyDown}>
+    <div className="space-y-3" onKeyDown={handleKeyDown} onFocus={handleFocus}>
       {isResumed && freshDraft && (
         <p className="flex items-center justify-between gap-3 rounded-md bg-surface-muted py-1 pr-1 pl-3 text-label">
           닫기 전에 적던 내용이에요.
@@ -245,6 +264,13 @@ export function EntryForm({
           setError('')
         }}
         onRateChange={(fixedRate) => update({ fixedRate })}
+        isKeypadOpen={isKeypadOpen}
+        onAmountPress={() => {
+          // 휴대폰 자판이 떠 있으면 내린다.
+          if (document.activeElement instanceof HTMLElement)
+            document.activeElement.blur()
+          setKeypadOpen(true)
+        }}
       />
 
       <div className="space-y-2">
@@ -473,9 +499,31 @@ export function EntryForm({
         </div>
       </details>
 
-      <Keypad hasDecimal={getMinorDigits(draft.currency) > 0} onPress={press} />
-
-      <div className="sticky -bottom-4 space-y-2 bg-surface pb-4">
+      {/* 바탕을 시트 끝까지 넓혀 뒤에서 가로로 넘친 칩이 비치지 않게 한다. */}
+      <div
+        className={cn(
+          'sticky -bottom-4 z-20 -mx-4 space-y-2 bg-surface px-4 pb-4',
+          isKeypadOpen && 'border-t border-line',
+        )}
+      >
+        {isKeypadOpen && (
+          <div className="pt-1">
+            <div className="flex justify-center">
+              <button
+                type="button"
+                aria-label="키패드 닫기"
+                className="grid h-7 w-16 place-items-center rounded-full text-ink-muted focus-visible:focus-ring"
+                onClick={() => setKeypadOpen(false)}
+              >
+                <ChevronDown aria-hidden className="size-5" />
+              </button>
+            </div>
+            <Keypad
+              hasDecimal={getMinorDigits(draft.currency) > 0}
+              onPress={press}
+            />
+          </div>
+        )}
         <p role="alert" className="text-label text-expense empty:hidden">
           {error}
         </p>

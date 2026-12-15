@@ -16,6 +16,9 @@ interface AmountPanelProps {
   recentCurrencies: CurrencyCode[]
   onCurrencyChange: (currency: CurrencyCode) => void
   onRateChange: (rate: EntryDraft['fixedRate']) => void
+  isKeypadOpen: boolean
+  /** 금액을 누르면 키패드를 연다. */
+  onAmountPress: () => void
 }
 
 export function AmountPanel({
@@ -26,6 +29,8 @@ export function AmountPanel({
   recentCurrencies,
   onCurrencyChange,
   onRateChange,
+  isKeypadOpen,
+  onAmountPress,
 }: AmountPanelProps) {
   const [isEditingRate, setEditingRate] = useState(false)
   const { currency, expression, fixedRate } = draft
@@ -44,7 +49,10 @@ export function AmountPanel({
   return (
     <>
       {/* 키패드까지 내려도 금액이 보이게 위에 붙여 둔다. */}
-      <div className="sticky -top-2 z-10 flex min-h-16 items-start gap-2 bg-surface py-1">
+      <div
+        data-amount
+        className="sticky -top-2 z-10 flex min-h-16 items-start gap-2 bg-surface py-1"
+      >
         {draft.kind !== 'transfer' && (
           // 목록에는 통화 이름까지, 닫혔을 때는 코드만 보이게 투명한 select를 덮는다.
           <div className="relative flex min-h-tap shrink-0 items-center gap-1 rounded-full bg-surface-muted px-3 text-label font-semibold has-focus-visible:focus-ring">
@@ -64,26 +72,36 @@ export function AmountPanel({
             </select>
           </div>
         )}
-        <div role="status" aria-label="금액" className="min-w-0">
-          <p className="font-num text-amount-hero break-words tabular-nums">
-            {formatExpression(expression) || '0'}
-            {/* 띄어쓰기는 글자 대신 여백으로 둔다(읽을 때는 "1,000원" 그대로). */}
-            <span className="ml-2.5 font-sans text-[0.55em] font-semibold">
-              {isForeign ? currency : '원'}
-            </span>
-          </p>
-          {hasOperator(expression) && (
-            <p className="text-label text-ink-muted tabular-nums">
-              {original === undefined
-                ? '계산할 수 없는 식이에요'
-                : `= ${isForeign ? formatForeignMoney(original, currency) : `${formatMoney(original)}원`}`}
+        <div className="relative min-w-0 flex-1">
+          {/* 금액 글자 위에 투명한 버튼을 덮어, 눌러서 키패드를 연다. */}
+          <button
+            type="button"
+            aria-label="금액 키패드 열기"
+            aria-expanded={isKeypadOpen}
+            className="absolute inset-0 z-10 rounded-button focus-visible:focus-ring"
+            onClick={onAmountPress}
+          />
+          <div role="status" aria-label="금액" className="min-w-0">
+            <p className="font-num text-amount-hero break-words tabular-nums">
+              {formatExpression(expression) || '0'}
+              {/* 띄어쓰기는 글자 대신 여백으로 둔다(읽을 때는 "1,000원" 그대로). */}
+              <span className="ml-2.5 font-sans text-[0.55em] font-semibold">
+                {isForeign ? currency : '원'}
+              </span>
             </p>
-          )}
-          {isForeign && krw !== undefined && (
-            <p className="text-label font-semibold tabular-nums">
-              ≈ {formatMoney(krw)}원
-            </p>
-          )}
+            {hasOperator(expression) && (
+              <p className="text-label text-ink-muted tabular-nums">
+                {original === undefined
+                  ? '계산할 수 없는 식이에요'
+                  : `= ${isForeign ? formatForeignMoney(original, currency) : `${formatMoney(original)}원`}`}
+              </p>
+            )}
+            {isForeign && krw !== undefined && (
+              <p className="text-label font-semibold tabular-nums">
+                ≈ {formatMoney(krw)}원
+              </p>
+            )}
+          </div>
         </div>
       </div>
 

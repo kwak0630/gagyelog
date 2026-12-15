@@ -94,6 +94,9 @@ it('저장하지 않고 닫으면 다시 열 때 이어서 적고, 새로 쓸 �
   await userEvent.click(sheet.getByRole('button', { name: '새로 쓰기' }))
   expect(sheet.getByRole('textbox', { name: '내용' })).toHaveValue('')
   await userEvent.type(sheet.getByRole('textbox', { name: '내용' }), '우유')
+  // 글자 칸을 누르면 키패드가 내려가고, 금액을 누르면 다시 올라온다.
+  expect(sheet.queryByRole('group', { name: '금액 키패드' })).toBeNull()
+  await userEvent.click(sheet.getByRole('button', { name: '금액 키패드 열기' }))
   await userEvent.click(sheet.getByRole('button', { name: '7' }))
   await userEvent.click(sheet.getByRole('button', { name: '저장' }))
   await screen.findByRole('button', { name: /우유/ })
@@ -159,6 +162,11 @@ it('홈의 내역을 눌러 고치고, 되돌리면 원래대로 돌아온다', 
   renderApp()
   await userEvent.click(await screen.findByRole('button', { name: /커피/ }))
   const sheet = within(await screen.findByRole('dialog', { name: '내역 수정' }))
+  // 고칠 때는 키패드를 닫아 두고, 금액을 누르면 연다.
+  expect(sheet.queryByRole('group', { name: '금액 키패드' })).toBeNull()
+  await userEvent.click(
+    await sheet.findByRole('button', { name: '금액 키패드 열기' }),
+  )
   await userEvent.click(await sheet.findByRole('button', { name: '지우기' }))
   await userEvent.click(sheet.getByRole('button', { name: '저장' }))
   await screen.findByRole('button', { name: /커피.*−450원/ })
