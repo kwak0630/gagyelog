@@ -1,3 +1,4 @@
+import { toCategoryCss } from '@/lib/categoryColor'
 import { addDays } from 'date-fns'
 import { findMonthlyBudget, sumExpense } from '@/domain/budget'
 import { toDate, toDateString } from '@/domain/date'
@@ -91,7 +92,7 @@ export function getCategoryLabel(
     ? {
         name: category.name,
         iconName: category.icon,
-        color: `var(--${category.color})`,
+        color: toCategoryCss(category.color),
       }
     : { name: '분류 없음', color: 'var(--ink-muted)' }
 }

@@ -40,3 +40,9 @@ it('순서를 바꾸고, 끝에서는 그대로 둔다', async () => {
   await moveCategory(food, 1)
   expect((await getNames()).slice(0, 2)).toEqual(['교통', '식비'])
 })
+
+it('직접 고른 색 코드를 저장한다', async () => {
+  await saveCategory({ ...pet, color: '#a3b5da' })
+  const saved = (await getCategories('expense')).at(-1)
+  expect(saved?.color).toBe('#a3b5da')
+})

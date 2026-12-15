@@ -6,10 +6,13 @@ import { routes } from '@/app/router'
 import { db } from '@/db/db'
 import { resetDatabase } from '@/db/sampleData'
 import { PROFILE_ID, SETTINGS_ID } from '@/db/seed'
+import { useUiStore } from '@/stores/uiStore'
 
 beforeEach(async () => {
   vi.stubGlobal('scrollTo', vi.fn())
   await resetDatabase()
+  // 앞 테스트가 열어 둔 입력 시트가 남지 않게 한다.
+  useUiStore.setState(useUiStore.getInitialState())
 })
 
 function renderApp(path: string) {
@@ -72,4 +75,25 @@ it('분류를 만들면 입력 시트에서 고를 수 있다', async () => {
   expect(
     within(category).getByRole('radio', { name: '반려동물' }),
   ).toBeInTheDocument()
+})
+
+it('분류 색을 색 코드로 정하고, 잘못된 코드는 알려 준다', async () => {
+  renderApp('/more/categories')
+  await userEvent.click(
+    await screen.findByRole('button', { name: '분류 추가' }),
+  )
+  const sheet = within(await screen.findByRole('dialog', { name: '분류 추가' }))
+  await userEvent.type(sheet.getByRole('textbox', { name: '이름' }), '여행')
+  const code = sheet.getByRole('textbox', { name: '색 코드' })
+  await userEvent.type(code, 'A3B5D')
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  expect(sheet.getByRole('alert')).toHaveTextContent('색 코드는')
+  // # 없이 적어도 붙여 주고, 기본 색 선택은 풀린다.
+  await userEvent.type(code, 'A')
+  expect(code).toHaveValue('#A3B5DA')
+  expect(sheet.getByRole('radio', { name: '파랑' })).not.toBeChecked()
+  await userEvent.click(sheet.getByRole('button', { name: '저장' }))
+  await screen.findByRole('button', { name: '여행' })
+  const categories = await db.categories.toArray()
+  expect(categories.find((c) => c.name === '여행')?.color).toBe('#a3b5da')
 })

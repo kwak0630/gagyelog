@@ -6,6 +6,7 @@ import { SegmentedControl } from '@/components/common/SegmentedControl'
 import { Button } from '@/components/ui/button'
 import type { Category } from '@/domain/model'
 import { CategorySheet, getCategories, moveCategory } from '@/features/category'
+import { toCategoryCss } from '@/lib/categoryColor'
 import { getIcon } from '@/lib/icons'
 import { showToast } from '@/lib/toast'
 
@@ -54,7 +55,7 @@ export function CategoriesPage() {
                   <span
                     aria-hidden
                     className="h-6 w-1.5 shrink-0 rounded-full"
-                    style={{ background: `var(--${category.color})` }}
+                    style={{ background: toCategoryCss(category.color) }}
                   />
                 )}
                 {createElement(getIcon(category.icon), {
@@ -86,7 +87,11 @@ export function CategoriesPage() {
           ))}
         </ul>
       )}
-      <Button variant="ghost" className="w-full" onClick={() => open()}>
+      <Button
+        variant="ghost"
+        className="w-full hover:bg-transparent"
+        onClick={() => open()}
+      >
         <Plus aria-hidden />
         분류 추가
       </Button>
