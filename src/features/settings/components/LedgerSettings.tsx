@@ -34,7 +34,7 @@ export function LedgerSettings() {
         <select
           id={id}
           aria-describedby={`${id}-help`}
-          className="min-h-tap w-full rounded-md bg-surface-muted px-3"
+          className="field-input"
           value={monthStartDay}
           onChange={(e) => update({ monthStartDay: Number(e.target.value) })}
         >
