@@ -57,7 +57,6 @@ it('토스트·색 동그라미 테두리는 라이트와 다크 값이 각자 �
   expect(light).toContain('--toast: #3a3d46;')
   expect(light).toContain('--swatch-border: #ffffff;')
   expect(light).toContain('--swatch-border-selected: #000000;')
-  expect(light).not.toContain('--toast: var(--ink);')
-  expect(dark).toContain('--toast: var(--ink);')
+  expect(dark).toContain('--toast: #31343e;')
   expect(dark).toContain('--swatch-border-selected: var(--ink);')
 })

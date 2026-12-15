@@ -30,7 +30,7 @@
   --preview-dark-bg: #0d0e12;
   --preview-dark-surface: #1f222a;
 
-  /* 토스트 면: 검정보다 한 톤 밝은 먹색(사용자 선택). 다크는 지금처럼 밝은 면. */
+  /* 토스트 면: 검정보다 한 톤 밝은 먹색(사용자 선택). */
   --toast: #3a3d46;
   --toast-ink: #f3f4f8;
 
@@ -96,9 +96,9 @@
   --primary-text: #f2c45a;
   --focus: #f2c45a;
   --focus-inner: transparent;
-  /* 다크에서는 검정 테두리가 안 보이고, 토스트는 지금처럼 밝은 면 */
-  --toast: var(--ink);
-  --toast-ink: var(--bg);
+  /* 다크에서는 검정 테두리가 안 보인다. 토스트는 흰 면이면 혼자 튀어 카드보다 한 톤 밝은 회색 면으로. */
+  --toast: #31343e;
+  --toast-ink: var(--ink);
   --swatch-border: var(--line);
   --swatch-border-selected: var(--ink);
 
