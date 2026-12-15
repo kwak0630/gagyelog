@@ -5,6 +5,7 @@ import { useToday } from '@/lib/useToday'
 import { isChallengeEnabled } from '../lib/challengeApi'
 import { formatGoal } from '../lib/challengeText'
 import { useChallenges } from '../lib/useChallenges'
+import { useMyPhoto } from '../lib/look'
 import { MemberRing } from './MemberRing'
 
 /** 홈에 진행 중인 챌린지를 링으로 보여 준다. 없거나 서버 설정 전이면 아무것도 그리지 않는다. */
@@ -15,6 +16,7 @@ export function ChallengeHomeCard() {
 function ActiveChallenges() {
   const today = useToday()
   const { data, userId } = useChallenges()
+  const myPhoto = useMyPhoto() ?? undefined
   const active = (data ?? []).filter(
     (c) => c.startDate <= today && c.endDate >= today,
   )
@@ -62,6 +64,7 @@ function ActiveChallenges() {
                   >
                     <MemberRing
                       member={member}
+                      image={member.userId === userId ? myPhoto : undefined}
                       progress={member.progress}
                       label={`${name} ${percent}%`}
                     />

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Pencil, Share } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Avatar } from '@/components/common/Avatar'
 import { ProgressRing } from '@/components/common/ProgressRing'
 import { Button } from '@/components/ui/button'
 import { db } from '@/db/db'
@@ -24,8 +25,8 @@ import {
 import { CHALLENGES_KEY, useChallenges } from '../lib/useChallenges'
 import { CategoryShareBar } from './CategoryShareBar'
 import { EditLookSheet } from './ChallengeSheets'
-import { MemberRing } from './MemberRing'
-import { StatusBadge } from './StatusBadge'
+import { useMyPhoto } from '../lib/look'
+import { StatusRing } from './StatusRing'
 
 export function ChallengeDetail({ id }: { id: string }) {
   const { data, isPending, error, userId } = useChallenges()
@@ -60,6 +61,7 @@ function Detail({
   const [isLeaving, setLeaving] = useState(false)
   const [isEditing, setEditing] = useState(false)
   const me = challenge.members.find((m) => m.userId === userId)
+  const myPhoto = useMyPhoto() ?? undefined
   const ended = isEnded(challenge, today)
 
   // 내 쪽은 서버보다 빠른 내 장부로 바로 계산한다(금액은 나에게만 보인다).
@@ -160,11 +162,12 @@ function Detail({
             return (
               <li key={member.userId} className="space-y-2 py-3">
                 <div className="flex items-center gap-3">
-                  <MemberRing
-                    member={member}
-                    progress={value}
-                    size={3}
-                    label={`${name} ${Math.round(value / 10)}%`}
+                  <Avatar
+                    name={member.nickname}
+                    image={isMe ? myPhoto : undefined}
+                    imageUrl={member.avatar ?? undefined}
+                    tone="muted"
+                    className="size-12"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1">
@@ -172,7 +175,7 @@ function Detail({
                       {isMe && !ended && (
                         <button
                           type="button"
-                          aria-label="내 닉네임·사진 바꾸기"
+                          aria-label="내 닉네임 바꾸기"
                           className="grid size-tap shrink-0 place-items-center rounded-full text-ink-muted focus-visible:focus-ring"
                           onClick={() => setEditing(true)}
                         >
@@ -184,7 +187,7 @@ function Detail({
                       {Math.round(value / 10)}% 썼어요
                     </p>
                   </div>
-                  <StatusBadge progress={value} isEnded={ended} />
+                  <StatusRing progress={value} isEnded={ended} name={name} />
                 </div>
                 <CategoryShareBar
                   categories={

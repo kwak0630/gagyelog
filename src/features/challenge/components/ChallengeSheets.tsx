@@ -184,7 +184,7 @@ interface EditLookSheetProps extends SheetProps {
   me: ChallengeMember
 }
 
-/** 참여한 뒤 내 닉네임·사진 바꾸기 */
+/** 참여한 뒤 내 닉네임 바꾸기(사진은 프로필을 따라간다) */
 export function EditLookSheet({
   open,
   onOpenChange,
@@ -192,10 +192,7 @@ export function EditLookSheet({
   me,
 }: EditLookSheetProps) {
   const [draft, setDraft] = useState<LookDraft>()
-  const look = draft ?? {
-    nickname: me.nickname,
-    sharePhoto: me.avatar !== null,
-  }
+  const look = draft ?? { nickname: me.nickname }
   const { error, setError, isBusy, submit } = useSubmit(() => {
     setDraft(undefined)
     onOpenChange(false)
@@ -205,13 +202,13 @@ export function EditLookSheet({
     if (!look.nickname.trim())
       return setError('친구에게 보일 닉네임을 적어 주세요.')
     void submit(async () => {
-      await updateMyLook(challengeId, await toMemberLook(look, me.avatar))
+      await updateMyLook(challengeId, await toMemberLook(look))
       return challengeId
     })
   }
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title="내 모습 바꾸기">
+    <BottomSheet open={open} onOpenChange={onOpenChange} title="닉네임 바꾸기">
       <div className="space-y-4">
         <LookFields value={look} onChange={setDraft} />
         <div className="sticky -bottom-4 space-y-2 bg-surface pt-2 pb-4">

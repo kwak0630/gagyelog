@@ -3,6 +3,7 @@ import { format, parseISO, subDays } from 'date-fns'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useRef } from 'react'
 import { db } from '@/db/db'
+import { PROFILE_ID } from '@/db/seed'
 import {
   calculateSharedProgress,
   type SharedProgress,
@@ -13,9 +14,11 @@ import {
   fetchMyChallenges,
   isChallengeEnabled,
   subscribeMembers,
+  updateMyAvatar,
   updateMyProgress,
   type Challenge,
 } from './challengeApi'
+import { getShareAvatar } from './look'
 
 export const CHALLENGES_KEY = ['challenges'] as const
 
@@ -112,6 +115,41 @@ export function useChallengeSync(today: DateString) {
         .catch(() => sent.current.delete(challenge.id))
     }
   }, [active, data, userId, queryClient])
+
+  useAvatarSync(active, userId)
+}
+
+/** 더보기 → 프로필 사진을 진행 중인 챌린지에 따라 올린다(바꾸거나 지우면 친구 화면도 바뀐다). */
+function useAvatarSync(active: Challenge[], userId: string | undefined) {
+  const queryClient = useQueryClient()
+  // 사진이 바뀌면 프로필의 updatedAt이 바뀌어 다시 줄인다.
+  const version = useLiveQuery(
+    async () => (await db.profiles.get(PROFILE_ID))?.updatedAt ?? 0,
+  )
+  const { data: url } = useQuery({
+    queryKey: ['share-avatar', version],
+    queryFn: getShareAvatar,
+    enabled: version !== undefined && active.length > 0,
+    staleTime: Infinity,
+  })
+
+  const sent = useRef(new Map<string, string | null>())
+  useEffect(() => {
+    if (url === undefined || !userId) return
+    for (const challenge of active) {
+      const mine = challenge.members.find((member) => member.userId === userId)
+      if (
+        !mine ||
+        mine.avatar === url ||
+        sent.current.get(challenge.id) === url
+      )
+        continue
+      sent.current.set(challenge.id, url)
+      updateMyAvatar(challenge.id, url)
+        .then(() => queryClient.invalidateQueries({ queryKey: CHALLENGES_KEY }))
+        .catch(() => sent.current.delete(challenge.id))
+    }
+  }, [active, url, userId, queryClient])
 }
 
 /** 오늘 진행 중인 챌린지가 하나라도 있는지(탭바에 챌린지 탭을 보일지) */

@@ -203,6 +203,22 @@ export async function updateMyProgress(
   if (error) throw toError(error)
 }
 
+/** 등록한 프로필 사진이 바뀌면 따라 올린다. */
+export async function updateMyAvatar(
+  challengeId: string,
+  avatar: string | null,
+): Promise<void> {
+  const userId = await ensureUserId()
+  const { error } = await (
+    await getClient()
+  )
+    .from('challenge_members')
+    .update({ avatar })
+    .eq('challenge_id', challengeId)
+    .eq('user_id', userId)
+  if (error) throw toError(error)
+}
+
 /** 친구의 진행률이 바뀌면 알린다. 돌려준 함수로 그만 듣는다. */
 export function subscribeMembers(onChange: () => void): () => void {
   let stop = false

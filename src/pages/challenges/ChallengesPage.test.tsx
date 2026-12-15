@@ -27,6 +27,7 @@ vi.mock('@/features/challenge/lib/challengeApi', () => ({
   leaveChallenge: vi.fn(() => Promise.resolve()),
   updateMyProgress: api.updateMyProgress,
   updateMyLook: api.updateMyLook,
+  updateMyAvatar: vi.fn(() => Promise.resolve()),
   subscribeMembers: () => () => undefined,
 }))
 
@@ -161,9 +162,12 @@ it('자세히에는 내 남은 돈과 친구의 비율·분류만 보이고, 내
 
   expect(await screen.findByText('18,000원 남았어요')).toBeInTheDocument()
   const people = within(screen.getByRole('region', { name: '함께하는 사람' }))
-  expect(people.getByRole('img', { name: '소형 (나) 40%' })).toBeInTheDocument()
-  expect(people.getByRole('img', { name: '민지 94%' })).toBeInTheDocument()
-  expect(people.getByText('양호!')).toBeInTheDocument()
+  expect(
+    people.getByRole('img', { name: '소형 (나) 40% 여유!' }),
+  ).toBeInTheDocument()
+  expect(
+    people.getByRole('img', { name: '민지 94% 양호!' }),
+  ).toBeInTheDocument()
   expect(people.getByText('식비 70%')).toBeInTheDocument()
   expect(screen.getByText('K7Q2M9')).toBeInTheDocument()
 
@@ -231,10 +235,10 @@ it('참여한 뒤 내 닉네임을 바꿀 수 있다', async () => {
   api.challenges = [CHALLENGE]
   renderApp('/challenges/c1')
   await userEvent.click(
-    await screen.findByRole('button', { name: '내 닉네임·사진 바꾸기' }),
+    await screen.findByRole('button', { name: '내 닉네임 바꾸기' }),
   )
   const edit = within(
-    await screen.findByRole('dialog', { name: '내 모습 바꾸기' }),
+    await screen.findByRole('dialog', { name: '닉네임 바꾸기' }),
   )
   const input = edit.getByRole('textbox', { name: '내 닉네임' })
   await userEvent.clear(input)
