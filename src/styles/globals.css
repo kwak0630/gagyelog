@@ -144,14 +144,34 @@
 }
 
 /* 입력 칸: 금액 칸(MoneyInput)과 같은 박스. 누를 곳이 한눈에 보이게 한다. */
+/*
+ * 한 줄 입력 칸. 높이는 버튼과 같게(--spacing-button), 글자는 고른 글자 크기의 본문 크기.
+ * 아이폰은 날짜·시각 칸을 자체 모양으로 그려 높이·정렬이 달라지므로 모양을 걷어 낸다.
+ */
 @utility field-input {
-  min-height: 2.75rem;
+  height: var(--spacing-button);
   width: 100%;
   min-width: 0;
   flex: 1;
   border-radius: var(--radius-button);
   background: var(--surface-muted);
   padding-inline: 0.75rem;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  &::placeholder {
+    color: var(--ink-muted);
+    font-size: inherit;
+  }
+  &:is([type='date'], [type='time']) {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+  }
+  &::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
   &:focus-visible {
     @apply focus-ring-input;
   }

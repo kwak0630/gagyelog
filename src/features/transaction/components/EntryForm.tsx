@@ -247,8 +247,12 @@ export function EntryForm({
       />
 
       <div className="space-y-2">
-        <div className="flex flex-wrap gap-2">
-          <Field label={isRule ? '다음 날짜' : '날짜'} className="min-w-52">
+        {/* 날짜와 시각은 한 줄에 둔다. 큰글씨(xl)는 한 줄에 다 안 들어가 시각을 날짜 칸 아래로 내린다. */}
+        <div className="flex gap-2 [html[data-size=xl]_&]:flex-wrap">
+          <Field
+            label={isRule ? '다음 날짜' : '날짜'}
+            className="[html[data-size=xl]_&]:basis-full"
+          >
             <input
               type="date"
               className={inputClass}
@@ -260,7 +264,7 @@ export function EntryForm({
             <input
               type="time"
               aria-label="시각"
-              className="field-input flex-none"
+              className="field-input w-auto max-w-[45%] flex-none [html[data-size=xl]_&]:ml-23 [html[data-size=xl]_&]:max-w-none [html[data-size=xl]_&]:flex-1"
               value={draft.time}
               onChange={(e) => update({ time: e.target.value })}
             />

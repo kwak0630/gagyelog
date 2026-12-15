@@ -22,7 +22,7 @@ export function MoneyInput({
   return (
     <span
       className={cn(
-        'flex min-h-tap items-center gap-1 rounded-button bg-surface-muted px-3 has-focus-visible:focus-ring-input',
+        'flex h-button items-center gap-1 rounded-button bg-surface-muted px-3 text-body has-focus-visible:focus-ring-input',
         className,
       )}
     >
@@ -33,7 +33,7 @@ export function MoneyInput({
         autoComplete="off"
         enterKeyHint="done"
         placeholder="0"
-        className="w-full min-w-0 bg-transparent text-right tabular-nums outline-none"
+        className="w-full min-w-0 bg-transparent text-right tabular-nums outline-none placeholder:text-ink-muted"
         value={text}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

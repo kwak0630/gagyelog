@@ -49,7 +49,7 @@ export function SearchPage() {
         autoComplete="off"
         enterKeyHint="search"
         placeholder="내용, 분류, 금액, #태그"
-        className="min-h-12 w-full rounded-button bg-surface px-4 text-body placeholder:text-ink-muted focus-visible:focus-ring-input"
+        className="h-button w-full rounded-button bg-surface px-4 text-body placeholder:text-ink-muted focus-visible:focus-ring-input"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
