@@ -20,7 +20,7 @@ const TABS: { path: string; label: string; icon: LucideIcon }[] = [
 /** 위치(하단 고정)는 앱 셸이 정한다. */
 export function TabBar() {
   return (
-    <nav aria-label="주 메뉴" className="rounded-xl bg-ink p-1 text-bg">
+    <nav aria-label="주 메뉴" className="rounded-lg bg-ink p-1 text-bg">
       <ul className="flex">
         {TABS.map(({ path, label, icon: Icon }) => (
           <li key={path} className="flex-1">
@@ -30,7 +30,7 @@ export function TabBar() {
               end={path === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-tap flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-caption whitespace-nowrap focus-visible:-outline-offset-3 focus-visible:outline-bg',
+                  'flex min-h-tap flex-col items-center justify-center gap-0.5 rounded-md py-1.5 text-caption whitespace-nowrap focus-visible:-outline-offset-3 focus-visible:outline-bg',
                   isActive ? 'font-semibold' : 'opacity-60',
                 )
               }
